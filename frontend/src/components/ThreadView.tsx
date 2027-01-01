@@ -54,7 +54,16 @@ import { API_BASE_URL } from '../services/config';
 import { exportPdfApi, ExportPdfPayload } from '../services/api';
 import { useSettingsStore } from '../context/SettingsContext';
 import { useAuth } from '../context/AuthContext';
-import { addHistoryEntry, getHistory, addToCollection, isInCollection } from '../services/storage';
+import {
+  addHistoryEntry,
+  getHistory,
+  addToCollection,
+  isInCollection,
+  getSnapshot,
+  saveSnapshot,
+  loadActiveThread,
+  saveActiveThread,
+} from '../services/storage';
 import { exportAllBibtex, exportAllRis, exportLatexArticle, formatCitation } from '../utils/citations';
 import { getResearchPulse, recordQueryCompleted } from '../utils/researchPulse';
 import { triggerLightHaptic } from '../utils/haptics';
@@ -89,75 +98,38 @@ function getFollowUpQuestions(query: string, content: string, telemetry?: Messag
     return telemetry!.followup_questions!.slice(0, 3);
   }
 
-  const qClean = query
-    .replace(/^(what is the|what are the|what is a|what is an|what is|what are|how does|how do|explain|describe|overview of)\s+/i, '')
-    .replace(/[?.!]+$/, '')
-    .trim();
-  const subject = qClean || 'this topic';
+  // Local fallback when the backend sends no follow-ups. Each question must stand alone (it is
+  // submitted as a fresh query), so it always carries the topic, and it must read naturally:
+  // no word-salad built from capitalised words lifted out of the report.
+  const q = query.trim().replace(/\s+/g, ' ');
+  const nounPhrase = q.match(
+    /^(?:what is the|what are the|what is an?|what is|what are|explain|describe|overview of|tell me about|define)\s+(.+?)[?.!]*$/i
+  );
 
-  // Extract real proper nouns / concepts from prose lines only (NEVER plug section headings into templates)
-  const prose = content
-    .split('\n')
-    .filter((l) => {
-      const s = l.trim();
-      return s && !s.startsWith('#') && !s.startsWith('|') && !s.startsWith('```') && s !== '---';
-    })
-    .join(' ')
-    .replace(/\[\[c:\d+\]\]|\[\d+\]|[*_`]/g, '');
-
-  const entities: string[] = [];
-  const seen = new Set<string>();
-  const subjectLower = subject.toLowerCase();
-  const ignore = new Set([
-    'The', 'However', 'Moreover', 'Furthermore', 'Additionally', 'Therefore', 'Table', 'Figure', 'ARIA', 'OKF', 'RAG', 'LIVE',
-  ]);
-
-  const entityMatches = prose.match(/(?<![.!?]\s)\b([A-Z][a-zA-Z0-9-]+(?:\s+(?:of|and|the|for)?\s*[A-Z][a-zA-Z0-9-]+){0,2})\b/g) || [];
-  for (const raw of entityMatches) {
-    const ent = raw.trim();
-    const el = ent.toLowerCase();
-    if (ent.length < 3 || ent.length > 42 || ignore.has(ent) || subjectLower.includes(el) || seen.has(el)) {
-      continue;
-    }
-    seen.add(el);
-    entities.push(ent);
-    if (entities.length >= 3) break;
-  }
-
-  const lowerBlob = `${query} ${prose.slice(0, 1200)}`.toLowerCase();
-  const isGeoHistory = /(country|island|parliament|constitution|emperor|gdp|prefecture|economy|population|geography|history|republic|monarchy)/.test(lowerBlob);
-
-  if (entities.length >= 2) {
+  if (nounPhrase) {
+    const subject = nounPhrase[1].trim();
+    const isGeoHistory = /(country|island|parliament|constitution|emperor|gdp|prefecture|economy|population|geography|history|republic|monarchy)/i.test(
+      `${q} ${content.slice(0, 1200)}`
+    );
     if (isGeoHistory) {
       return [
-        `How did ${entities[0]} shape the modern institutions and development of ${subject}?`,
-        `What primary economic or demographic trends connect ${entities[1]} to ${subject} today?`,
-        entities[2]
-          ? `How have recent policy shifts influenced ${entities[2]} within ${subject}?`
-          : `Which historical turning points most strongly define contemporary ${subject}?`,
+        `Which historical turning points most shaped ${subject}?`,
+        `What economic and demographic trends define ${subject} today?`,
+        `What factors are most likely to shape the future of ${subject}?`,
       ];
     }
     return [
-      `How does ${entities[0]} interact with the core processes underlying ${subject}?`,
-      `What empirical evidence characterizes ${entities[1]} in studies of ${subject}?`,
-      entities[2]
-        ? `What trade-offs or constraints distinguish ${entities[2]} in ${subject}?`
-        : `What measurable limitations bound current findings on ${subject}?`,
+      `What mechanisms explain how ${subject} works?`,
+      `What are the main criticisms of, or alternatives to, ${subject}?`,
+      `How is ${subject} applied in practice, and what are its limitations?`,
     ];
   }
 
-  if (isGeoHistory) {
-    return [
-      `How have historical and constitutional reforms shaped contemporary governance in ${subject}?`,
-      `Which macroeconomic and demographic indicators define ${subject}'s current trajectory?`,
-      `What regional and international factors most influence ${subject}'s long-term outlook?`,
-    ];
-  }
-
+  const topic = q.replace(/[?.!]+$/, '');
   return [
-    `What quantitative metrics verify the primary findings reported for ${subject}?`,
-    `What key trade-offs or constraints appear across real-world applications of ${subject}?`,
-    `How have recent peer-reviewed studies refined models of ${subject}?`,
+    `Mechanisms behind the findings: ${topic}?`,
+    `Strongest evidence against: ${topic}?`,
+    `Practical implications and limitations: ${topic}?`,
   ];
 }
 
@@ -222,7 +194,7 @@ function ResearchTraceBar({
   if (isStreaming && !hasError) {
     return (
       <div className="space-y-2 select-none w-full">
-        <div className="inline-flex flex-nowrap whitespace-nowrap items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl border border-[var(--aria-accent)]/30 bg-slate-50 dark:bg-[#09090B] text-[11px] font-mono max-w-full overflow-x-auto">
+        <div className="inline-flex flex-nowrap whitespace-nowrap items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl border border-accent/30 bg-canvas dark:bg-canvas text-[11px] max-w-full overflow-x-auto">
           {STREAM_STEPS.map((step, idx) => {
             const isCurrent = idx === activeStageIdx;
             const isDone = idx < activeStageIdx;
@@ -231,19 +203,19 @@ function ResearchTraceBar({
                 <span
                   className={`inline-flex items-center gap-1.5 shrink-0 transition-colors duration-200 ${
                     isCurrent
-                      ? 'text-[var(--aria-accent)] font-semibold'
+                      ? 'text-accent font-semibold'
                       : isDone
                       ? 'text-emerald-400'
-                      : 'text-slate-400 dark:text-[#52525B]'
+                      : 'text-fg-muted dark:text-fg-muted'
                   }`}
                 >
                   <span
                     className={`w-1.5 h-1.5 rounded-full transition-colors ${
                       isCurrent
-                        ? 'bg-[var(--aria-accent)] animate-pulse'
+                        ? 'bg-accent animate-pulse'
                         : isDone
                         ? 'bg-emerald-400'
-                        : 'bg-slate-300 dark:bg-[#27272A]'
+                        : 'bg-slate-300 dark:bg-elevated'
                     }`}
                   />
                   <span className="tabular-nums">
@@ -267,9 +239,9 @@ function ResearchTraceBar({
               <span
                 key={c.id}
                 style={{ ['--stagger-i' as any]: idx }}
-                className="stagger-card inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.07] text-[10px] font-mono text-slate-600 dark:text-[#8B8B8E] max-w-[190px]"
+                className="stagger-card inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-elevated dark:bg-canvas border border-line dark:border-line text-[10px] text-fg-secondary dark:text-fg-secondary max-w-[190px]"
               >
-                <span className="text-[var(--aria-accent)] font-semibold">[{c.id + 1}]</span>
+                <span className="text-accent font-semibold">[{c.id + 1}]</span>
                 <span className="truncate">{c.venue || c.title || c.tier}</span>
               </span>
             ))}
@@ -296,15 +268,15 @@ function ResearchTraceBar({
 
   return (
     <div className="space-y-1.5 select-none w-full">
-      <div className="flex items-center justify-between text-[11px] font-mono">
+      <div className="flex items-center justify-between text-[11px]">
         <button
           type="button"
           onClick={() => setIsExpanded((prev) => !prev)}
           aria-expanded={isExpanded}
-          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border transition-colors transition-transform duration-200 cursor-pointer active:scale-[0.98] ${
+          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border transition-ui duration-200 cursor-pointer active:scale-[0.98] ${
             hasError
               ? 'border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/15'
-              : 'border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#09090B] hover:bg-slate-100 dark:hover:bg-[#18181E] text-slate-600 dark:text-[#8B8B8E] hover:text-slate-900 dark:hover:text-[#EDEDED]'
+              : 'border-line dark:border-line bg-canvas dark:bg-canvas hover:bg-elevated dark:hover:bg-elevated text-fg-secondary dark:text-fg-secondary hover:text-fg dark:hover:text-fg'
           }`}
         >
           {hasError ? (
@@ -330,21 +302,21 @@ function ResearchTraceBar({
           {scorePct && !hasError && (
             <>
               <span className="text-slate-300 dark:text-white/15">·</span>
-              <span className="text-slate-800 dark:text-zinc-200 font-semibold tabular-nums">{scorePct}</span>
+              <span className="text-fg dark:text-fg font-semibold tabular-nums">{scorePct}</span>
             </>
           )}
 
           {citationsCount > 0 && (
             <>
               <span className="text-slate-300 dark:text-white/15">·</span>
-              <span className="text-slate-500 dark:text-[#8B8B8E] tabular-nums">
+              <span className="text-fg-muted dark:text-fg-secondary tabular-nums">
                 {citationsCount} {citationsCount === 1 ? 'source' : 'sources'}
               </span>
             </>
           )}
 
           <span className="text-slate-300 dark:text-white/15 hidden sm:inline">·</span>
-          <span className="hidden sm:inline text-[10px] tracking-wider text-slate-500 dark:text-[#71717A] uppercase">
+          <span className="hidden sm:inline text-[10px] tracking-[0.06em] text-fg-muted dark:text-fg-muted uppercase">
             {telemetry?.route?.direct_paper_mode
               ? 'Paper Microscope'
               : telemetry?.route?.compare_mode
@@ -354,7 +326,7 @@ function ResearchTraceBar({
 
           <ChevronDown
             size={12}
-            className={`text-slate-400 dark:text-[#71717A] transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
+            className={`text-fg-muted dark:text-fg-muted transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
           />
         </button>
       </div>
@@ -362,17 +334,17 @@ function ResearchTraceBar({
       {/* Spring-style Accordion Expansion on Click */}
       <div className={`accordion-grid ${isExpanded ? 'open' : ''}`}>
         <div className="accordion-inner">
-          <div className="p-3 bg-slate-50/80 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.07] rounded-[8px] space-y-2 text-[11px] font-mono mt-1">
-            <div className="flex items-center justify-between text-slate-600 dark:text-[#8B8B8E]">
+          <div className="p-3 bg-canvas/80 dark:bg-canvas border border-line dark:border-line rounded-[8px] space-y-2 text-[11px] mt-1">
+            <div className="flex items-center justify-between text-fg-secondary dark:text-fg-secondary">
               <span>Active Retrieval Tiers</span>
-              <span className="text-[var(--aria-accent)] font-semibold">{activeTierLabel}</span>
+              <span className="text-accent font-semibold">{activeTierLabel}</span>
             </div>
-            <div className="flex items-center justify-between text-slate-600 dark:text-[#8B8B8E]">
+            <div className="flex items-center justify-between text-fg-secondary dark:text-fg-secondary">
               <span>Pipeline Stage</span>
-              <span className="text-slate-900 dark:text-[#EDEDED] uppercase">{stage || 'complete'}</span>
+              <span className="text-fg dark:text-fg uppercase">{stage || 'complete'}</span>
             </div>
             {scorePct && (
-              <div className="flex items-center justify-between text-slate-600 dark:text-[#8B8B8E]">
+              <div className="flex items-center justify-between text-fg-secondary dark:text-fg-secondary">
                 <span>Deterministic Entailment</span>
                 <span className={`${(entailmentScore ?? 0) >= 0.75 ? 'text-emerald-400' : 'text-amber-400'} tabular-nums font-semibold`}>
                   {scorePct}
@@ -402,20 +374,20 @@ function VisualFiguresGrid({
 
   return (
     <div className="my-4 space-y-2">
-      <div className="flex items-center gap-1.5 text-[11px] font-sans text-zinc-400 uppercase tracking-wider font-medium">
-        <ImageIcon size={13} className="text-[var(--aria-accent)]" />
+      <div className="flex items-center gap-1.5 text-[11px] font-sans text-fg-secondary uppercase tracking-[0.06em] font-medium">
+        <ImageIcon size={13} className="text-accent" />
         <span>Verified Topic Figures & Diagrams</span>
       </div>
       <div className={`grid gap-3 ${validFigures.length > 1 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
         {validFigures.map((fig, idx) => (
           <div
             key={idx}
-            className="p-3 bg-[#09090B] border border-white/[0.08] hover:border-white/[0.16] rounded-[8px] space-y-2.5 transition-colors"
+            className="p-3 bg-canvas border border-line hover:border-line-strong rounded-[8px] space-y-2.5 transition-colors"
           >
             <button
               type="button"
               onClick={() => onOpenLightbox?.(idx)}
-              className="group relative w-full overflow-hidden rounded-[6px] bg-[#050811] flex items-center justify-center min-h-[170px] max-h-72 border border-white/[0.04] cursor-zoom-in"
+              className="group relative w-full overflow-hidden rounded-[6px] bg-canvas flex items-center justify-center min-h-[170px] max-h-72 border border-line cursor-zoom-in"
               title="Inspect Scientific Plate (1×–4×)"
             >
               <img
@@ -425,29 +397,29 @@ function VisualFiguresGrid({
                 className="max-h-72 w-full object-contain mx-auto transition-transform group-hover:scale-[1.02] duration-300"
                 onError={() => setFailedUrls((prev) => ({ ...prev, [fig.url]: true }))}
               />
-              <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/65 text-[10px] font-mono text-white opacity-80 group-hover:opacity-100">
+              <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/65 text-[10px] text-white opacity-80 group-hover:opacity-100">
                 <ZoomIn size={10} />
                 <span>Inspect</span>
               </span>
             </button>
             <div className="space-y-1">
-              <div className="text-[12px] font-semibold text-[#EDEDED] font-sans leading-snug">
+              <div className="text-[12px] font-semibold text-fg font-sans leading-snug">
                 Figure {idx + 1}: {fig.title}
               </div>
               {fig.caption && (
-                <p className="text-[11px] text-zinc-400 font-sans leading-relaxed line-clamp-2">
+                <p className="text-[11px] text-fg-secondary font-sans leading-relaxed line-clamp-2">
                   {fig.caption}
                 </p>
               )}
             </div>
-            <div className="flex items-center justify-between text-[10px] font-sans text-zinc-500 pt-1.5 border-t border-white/[0.05]">
+            <div className="flex items-center justify-between text-[10px] font-sans text-fg-muted pt-1.5 border-t border-line">
               <span className="truncate max-w-[200px]">{fig.attribution || 'Wikimedia Commons'}</span>
               {fig.source_url && sanitizeHref(fig.source_url) && (
                 <a
                   href={sanitizeHref(fig.source_url)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[var(--aria-accent)] hover:underline flex items-center gap-1 shrink-0 cursor-pointer"
+                  className="text-accent hover:underline flex items-center gap-1 shrink-0 cursor-pointer"
                   title="View primary image record"
                 >
                   <span>Source</span>
@@ -483,11 +455,11 @@ function TopicChart({ chart }: { chart?: ChartData }) {
   const innerH = chartHeight - padTop - padBottom;
 
   return (
-    <div className="my-4 p-4 bg-[#09090B] border border-white/[0.08] rounded-[8px] space-y-3">
+    <div className="my-4 p-4 bg-canvas border border-line rounded-[8px] space-y-3">
       <div className="space-y-1">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#EDEDED] font-sans">
-            <BarChart2 size={13} className="text-[var(--aria-accent)]" />
+          <div className="flex items-center gap-1.5 text-[12px] font-semibold text-fg font-sans">
+            <BarChart2 size={13} className="text-accent" />
             <span>{title || 'Quantitative Comparative Analysis'}</span>
           </div>
           {series.length > 1 && (
@@ -498,14 +470,14 @@ function TopicChart({ chart }: { chart?: ChartData }) {
                     className="w-2 h-2 rounded-full"
                     style={{ backgroundColor: seriesColors[sIdx % seriesColors.length] }}
                   />
-                  <span className="text-zinc-400">{s.name}</span>
+                  <span className="text-fg-secondary">{s.name}</span>
                 </div>
               ))}
             </div>
           )}
         </div>
         {caption && (
-          <p className="text-[11px] font-sans text-zinc-400 leading-relaxed">
+          <p className="text-[11px] font-sans text-fg-secondary leading-relaxed">
             {caption}
           </p>
         )}
@@ -562,7 +534,7 @@ function TopicChart({ chart }: { chart?: ChartData }) {
                   const color = seriesColors[sIdx % seriesColors.length];
 
                   return (
-                    <g key={sIdx} className="transition-colors transition-transform hover:opacity-80">
+                    <g key={sIdx} className="transition-ui hover:opacity-80">
                       <rect
                         x={barX}
                         y={barY}
@@ -605,7 +577,7 @@ function TopicChart({ chart }: { chart?: ChartData }) {
         </svg>
       </div>
 
-      <div className="flex items-center justify-between text-[10px] font-sans text-zinc-500 pt-1 border-t border-white/[0.04]">
+      <div className="flex items-center justify-between text-[10px] font-sans text-fg-muted pt-1 border-t border-line">
         <span>Y: {y_label || 'Value'} · X: {x_label || 'Parameter'}</span>
         <span>{source_citation || 'ARIA Autonomous Research Grounding'}</span>
       </div>
@@ -627,7 +599,7 @@ function SearchSubmitButton({
       <button
         type="button"
         onClick={onStop}
-        className="w-7 h-7 bg-[#18181E] hover:bg-[#202026] border border-red-500/40 text-red-400 rounded-full flex items-center justify-center transition-colors transition-transform active:scale-[0.95] cursor-pointer shrink-0"
+        className="w-7 h-7 bg-elevated hover:bg-elevated border border-red-500/40 text-red-400 rounded-full flex items-center justify-center transition-ui active:scale-[0.95] cursor-pointer shrink-0"
         title="Stop streaming (Esc)"
         aria-label="Stop streaming"
       >
@@ -640,7 +612,7 @@ function SearchSubmitButton({
     <button
       type="submit"
       disabled={disabled}
-      className="search-btn-trigger w-7 h-7 bg-[var(--aria-accent)] hover:bg-[#3B82F6] disabled:opacity-30 disabled:cursor-not-allowed text-[#09090B] hover:text-white rounded-full transition-colors transition-transform active:scale-[0.94] flex items-center justify-center cursor-pointer shadow-sm shrink-0"
+      className="search-btn-trigger w-7 h-7 bg-accent hover:bg-accent-hover disabled:opacity-30 disabled:cursor-not-allowed text-accent-fg rounded-full transition-ui active:scale-[0.94] flex items-center justify-center cursor-pointer shadow-sm shrink-0"
       title="Synthesize Evidence (Enter)"
       aria-label="Synthesize query"
     >
@@ -698,17 +670,17 @@ function EvidenceConsensusGauge({
   const studyCount = explicit?.total_sources || citationsCount;
 
   return (
-    <div className="p-2.5 bg-slate-50/80 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.07] rounded-[7px] space-y-1.5 font-mono text-[10.5px]">
+    <div className="p-2.5 bg-canvas/80 dark:bg-canvas border border-line dark:border-line rounded-[7px] space-y-1.5 text-[10.5px]">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-slate-700 dark:text-[#EDEDED] font-semibold uppercase tracking-wider text-[10px]">
+        <span className="text-fg-secondary dark:text-fg font-semibold uppercase tracking-[0.06em] text-[10px]">
           Evidence Consensus
         </span>
-        <span className="text-slate-500 dark:text-[#71717A] tabular-nums">
+        <span className="text-fg-muted dark:text-fg-muted tabular-nums">
           across {studyCount} {studyCount === 1 ? 'source' : 'sources'}
         </span>
       </div>
 
-      <div className="h-1.5 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-white/[0.06] flex">
+      <div className="h-1.5 w-full rounded-full overflow-hidden bg-elevated dark:bg-fg/[0.06] flex">
         {supporting > 0 && (
           <div className="h-full bg-emerald-400" style={{ width: `${(supporting / total) * 100}%` }} />
         )}
@@ -720,7 +692,7 @@ function EvidenceConsensusGauge({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 text-[10px] tabular-nums text-slate-600 dark:text-[#94A3B8]">
+      <div className="flex flex-wrap items-center gap-3 text-[10px] tabular-nums text-fg-secondary dark:text-fg-secondary">
         <span className="inline-flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
           Supporting {supPct}%
@@ -795,7 +767,7 @@ const MessageItem = React.memo(
       return (
         <div className="space-y-4">
           <div className="flex justify-end">
-            <div className="p-3 px-3.5 bg-slate-100 dark:bg-[#18181E] border border-slate-200 dark:border-white/[0.07] rounded-[8px] text-[13.5px] text-slate-900 dark:text-[#EDEDED] max-w-2xl leading-[1.6]">
+            <div className="p-3 px-3.5 bg-elevated dark:bg-elevated border border-line dark:border-line rounded-[8px] text-[13.5px] text-fg dark:text-fg max-w-2xl leading-[1.6]">
               {msg.content}
             </div>
           </div>
@@ -805,9 +777,9 @@ const MessageItem = React.memo(
 
     return (
       <div className="space-y-4">
-        <div className="p-3.5 sm:p-6 bg-white dark:bg-[#111115] border border-slate-200 dark:border-white/[0.07] rounded-[8px] space-y-4 w-full shadow-sm dark:shadow-none">
+        <div className="p-3.5 sm:p-6 bg-surface dark:bg-surface border border-line dark:border-line rounded-[8px] space-y-4 w-full shadow-sm dark:shadow-none">
           {/* Header Verification Strip with Kinetic Stage Stepper / Collapsible Summary Pill */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-white/[0.07]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line dark:border-line">
             <ResearchTraceBar
               telemetry={msg.telemetry}
               isStreaming={msg.isStreaming}
@@ -818,7 +790,7 @@ const MessageItem = React.memo(
 
           {/* Error Banner with Retry */}
           {msg.error && (
-            <div className="p-3 bg-red-50 dark:bg-[#09090B] border border-red-500/30 text-red-500 dark:text-red-400 text-[12px] font-mono rounded-[8px] flex items-center justify-between gap-3">
+            <div className="p-3 bg-red-50 dark:bg-canvas border border-red-500/30 text-red-500 dark:text-red-400 text-[12px] rounded-[8px] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
                 <AlertCircle size={14} className="shrink-0 text-red-400" />
                 <span className="truncate">{msg.error}</span>
@@ -827,7 +799,7 @@ const MessageItem = React.memo(
                 <button
                   type="button"
                   onClick={() => onExecuteQuery(msg.query!)}
-                  className="shrink-0 px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.10] border border-slate-200 dark:border-white/[0.10] text-slate-800 dark:text-[#EDEDED] text-[11px] rounded transition-colors flex items-center gap-1 cursor-pointer"
+                  className="shrink-0 px-2.5 py-1 bg-elevated hover:bg-elevated dark:bg-fg/[0.05] dark:hover:bg-fg/[0.10] border border-line dark:border-line-strong text-fg dark:text-fg text-[11px] rounded transition-colors flex items-center gap-1 cursor-pointer"
                   title="Retry query"
                 >
                   <RotateCcw size={11} />
@@ -843,7 +815,7 @@ const MessageItem = React.memo(
           )}
 
           {/* Markdown Content */}
-          <div className="text-[15px] text-slate-800 dark:text-[#EDEDED] leading-[1.7]">
+          <div className="text-[15px] text-fg dark:text-fg leading-[1.7]">
             {msg.content ? (
               <MarkdownRenderer
                 content={msg.content}
@@ -855,8 +827,8 @@ const MessageItem = React.memo(
                 showVerificationLens={showVerificationLens}
               />
             ) : msg.isStreaming ? (
-              <div className="flex items-center gap-2 py-4 text-slate-500 dark:text-[#8B8B8E] text-[13px] font-mono">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--aria-accent)] animate-pulse" />
+              <div className="flex items-center gap-2 py-4 text-fg-muted dark:text-fg-secondary text-[13px]">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
                 <span>Retrieving and synthesizing primary evidence...</span>
               </div>
             ) : null}
@@ -882,9 +854,9 @@ const MessageItem = React.memo(
 
           {/* Interactive Curiosity Pathways (Deep Dive / Counter-View / Applied) */}
           {!msg.isStreaming && msg.content && (
-            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.05] space-y-2.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-600 dark:text-[#71717A]">
-                <Sparkles size={11} className="text-[var(--aria-accent)]" />
+            <div className="pt-3 border-t border-line dark:border-line space-y-2.5">
+              <div className="flex items-center gap-1.5 text-[11px] text-fg-secondary dark:text-fg-muted">
+                <Sparkles size={11} className="text-accent" />
                 <span>Curiosity Pathways</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -900,22 +872,22 @@ const MessageItem = React.memo(
                       ? 'text-amber-400'
                       : card.intent === 'applied'
                       ? 'text-emerald-400'
-                      : 'text-[var(--aria-accent)]';
+                      : 'text-accent';
                   return (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => onExecuteQuery(card.question)}
-                      className="text-left p-2.5 bg-slate-50 dark:bg-[#09090B] hover:bg-slate-100 dark:hover:bg-[#18181E] border border-slate-200 dark:border-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.15] rounded-[7px] space-y-1.5 transition-colors transition-transform duration-200 hover:translate-x-[3px] active:scale-[0.985] cursor-pointer group"
+                      className="text-left p-2.5 bg-canvas dark:bg-canvas hover:bg-elevated dark:hover:bg-elevated border border-line dark:border-line hover:border-line-strong dark:hover:border-line-strong rounded-[7px] space-y-1.5 transition-ui duration-200 hover:translate-x-[3px] active:scale-[0.985] cursor-pointer group"
                     >
-                      <div className="flex items-center justify-between text-[10px] font-mono">
-                        <span className={`inline-flex items-center gap-1 font-semibold uppercase tracking-wider ${intentAccent}`}>
+                      <div className="flex items-center justify-between text-[10px]">
+                        <span className={`inline-flex items-center gap-1 font-semibold uppercase tracking-[0.06em] ${intentAccent}`}>
                           <Icon size={11} />
                           <span>{card.label}</span>
                         </span>
-                        <ArrowUpRight size={11} className="text-slate-400 dark:text-[#71717A] group-hover:text-[var(--aria-accent)] transition-colors" />
+                        <ArrowUpRight size={11} className="text-fg-muted dark:text-fg-muted group-hover:text-accent transition-colors" />
                       </div>
-                      <p className="text-[12px] text-slate-800 dark:text-[#EDEDED] leading-snug line-clamp-2">
+                      <p className="text-[12px] text-fg dark:text-fg leading-snug line-clamp-2">
                         {card.question}
                       </p>
                     </button>
@@ -927,11 +899,11 @@ const MessageItem = React.memo(
 
           {/* Action Bar + Academic Export Pack */}
           {!msg.isStreaming && msg.content && (
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-white/[0.07]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-line dark:border-line">
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => onCopy(msg.id, msg.content)}
-                  className="flex items-center gap-1.5 text-[12px] font-sans font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-[#EDEDED] active:scale-[0.96] transition-colors transition-transform cursor-pointer"
+                  className="flex items-center gap-1.5 text-[12px] font-sans font-medium text-fg-secondary dark:text-fg-secondary hover:text-fg dark:hover:text-fg active:scale-[0.96] transition-ui cursor-pointer"
                 >
                   {isCopied ? <Check size={13} className="text-emerald-400 morph-pop" /> : <Copy size={13} />}
                   <span>{isCopied ? 'Copied' : 'Copy'}</span>
@@ -940,61 +912,61 @@ const MessageItem = React.memo(
                 <button
                   onClick={() => onDownloadBibtex(msg.citations, msg)}
                   disabled={isExportingBib || !msg.citations || msg.citations.length === 0}
-                  className="flex items-center gap-1 text-[12px] font-sans font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-[#EDEDED] disabled:opacity-40 active:scale-[0.96] transition-colors transition-transform cursor-pointer"
+                  className="flex items-center gap-1 text-[12px] font-sans font-medium text-fg-secondary dark:text-fg-secondary hover:text-fg dark:hover:text-fg disabled:opacity-40 active:scale-[0.96] transition-ui cursor-pointer"
                   title="Export BibTeX (.bib)"
                 >
-                  {isExportingBib ? <Loader2 size={12} className="animate-spin text-[var(--aria-accent)]" /> : <Download size={12} />}
+                  {isExportingBib ? <Loader2 size={12} className="animate-spin text-accent" /> : <Download size={12} />}
                   <span>.BIB</span>
                 </button>
 
                 <button
                   onClick={() => onDownloadLatex(msg.citations, msg)}
                   disabled={isExportingTex || !msg.citations || msg.citations.length === 0}
-                  className="flex items-center gap-1 text-[12px] font-sans font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-[#EDEDED] disabled:opacity-40 active:scale-[0.96] transition-colors transition-transform cursor-pointer"
+                  className="flex items-center gap-1 text-[12px] font-sans font-medium text-fg-secondary dark:text-fg-secondary hover:text-fg dark:hover:text-fg disabled:opacity-40 active:scale-[0.96] transition-ui cursor-pointer"
                   title="Export Overleaf LaTeX (.tex)"
                 >
-                  {isExportingTex ? <Loader2 size={12} className="animate-spin text-[var(--aria-accent)]" /> : <FileCode2 size={12} />}
+                  {isExportingTex ? <Loader2 size={12} className="animate-spin text-accent" /> : <FileCode2 size={12} />}
                   <span>.TEX</span>
                 </button>
 
                 <button
                   onClick={() => onDownloadRis(msg.citations, msg)}
                   disabled={isExportingRis || !msg.citations || msg.citations.length === 0}
-                  className="flex items-center gap-1 text-[12px] font-sans font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-[#EDEDED] disabled:opacity-40 active:scale-[0.96] transition-colors transition-transform cursor-pointer"
+                  className="flex items-center gap-1 text-[12px] font-sans font-medium text-fg-secondary dark:text-fg-secondary hover:text-fg dark:hover:text-fg disabled:opacity-40 active:scale-[0.96] transition-ui cursor-pointer"
                   title="Export RIS for Zotero / Mendeley (.ris)"
                 >
-                  {isExportingRis ? <Loader2 size={12} className="animate-spin text-[var(--aria-accent)]" /> : <Download size={12} />}
+                  {isExportingRis ? <Loader2 size={12} className="animate-spin text-accent" /> : <Download size={12} />}
                   <span>.RIS</span>
                 </button>
 
                 <button
                   onClick={() => onDownloadMarkdown(msg)}
                   disabled={isExportingMd}
-                  className="flex items-center gap-1 text-[12px] font-sans font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-[#EDEDED] disabled:opacity-40 active:scale-[0.96] transition-colors transition-transform cursor-pointer"
+                  className="flex items-center gap-1 text-[12px] font-sans font-medium text-fg-secondary dark:text-fg-secondary hover:text-fg dark:hover:text-fg disabled:opacity-40 active:scale-[0.96] transition-ui cursor-pointer"
                   title="Export Markdown (.md)"
                 >
-                  {isExportingMd ? <Loader2 size={12} className="animate-spin text-[var(--aria-accent)]" /> : <FileText size={12} />}
+                  {isExportingMd ? <Loader2 size={12} className="animate-spin text-accent" /> : <FileText size={12} />}
                   <span>.MD</span>
                 </button>
 
                 <button
                   onClick={() => onDownloadPdf(msg)}
                   disabled={isExportingPdf}
-                  className="flex items-center gap-1 text-[12px] font-sans font-medium text-slate-600 dark:text-zinc-400 hover:text-[var(--aria-accent)] dark:hover:text-[var(--aria-accent)] disabled:opacity-40 active:scale-[0.96] transition-colors transition-transform cursor-pointer"
+                  className="flex items-center gap-1 text-[12px] font-sans font-medium text-fg-secondary dark:text-fg-secondary hover:text-accent dark:hover:text-accent disabled:opacity-40 active:scale-[0.96] transition-ui cursor-pointer"
                   title="Export Publication PDF"
                 >
-                  {isExportingPdf ? <Loader2 size={12} className="animate-spin text-[var(--aria-accent)]" /> : <FileText size={12} />}
+                  {isExportingPdf ? <Loader2 size={12} className="animate-spin text-accent" /> : <FileText size={12} />}
                   <span>PDF</span>
                 </button>
 
                 <button
                   onClick={() => onSaveToCollection(msg)}
-                  className="flex items-center gap-1.5 text-[12px] font-sans font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-[#EDEDED] active:scale-[0.96] transition-colors transition-transform cursor-pointer"
+                  className="flex items-center gap-1.5 text-[12px] font-sans font-medium text-fg-secondary dark:text-fg-secondary hover:text-fg dark:hover:text-fg active:scale-[0.96] transition-ui cursor-pointer"
                   title="Save to Collection"
                 >
                   <Bookmark
                     size={13}
-                    className={isSaved ? 'text-[var(--aria-accent)] fill-[var(--aria-accent)] morph-pop' : ''}
+                    className={isSaved ? 'text-accent fill-accent morph-pop' : ''}
                   />
                   <span>{isSaved ? 'Saved' : 'Save'}</span>
                 </button>
@@ -1003,21 +975,21 @@ const MessageItem = React.memo(
               {isBackendReachable && !isMockActive && (
                 <div className="flex items-center gap-2">
                   {feedbackStatus ? (
-                    <span className="text-[12px] font-mono text-[var(--aria-accent)] flex items-center gap-1">
+                    <span className="text-[12px] text-accent flex items-center gap-1">
                       <Check size={13} /> Feedback Recorded
                     </span>
                   ) : (
                     <>
                       <button
                         onClick={() => onFeedback(msg, 'positive')}
-                        className="p-1 text-[#8B8B8E] hover:text-[#EDEDED] active:scale-[0.98] transition-colors transition-transform cursor-pointer"
+                        className="p-1 text-fg-secondary hover:text-fg active:scale-[0.98] transition-ui cursor-pointer"
                         title="Helpful"
                       >
                         <ThumbsUp size={13} />
                       </button>
                       <button
                         onClick={() => onFeedback(msg, 'negative')}
-                        className="p-1 text-[#8B8B8E] hover:text-red-400 active:scale-[0.98] transition-colors transition-transform cursor-pointer"
+                        className="p-1 text-fg-secondary hover:text-red-400 active:scale-[0.98] transition-ui cursor-pointer"
                         title="Unhelpful"
                       >
                         <ThumbsDown size={13} />
@@ -1063,6 +1035,8 @@ interface ThreadViewProps {
   isMockActive?: boolean;
   onToggleSidebar?: () => void;
   pendingQuery?: string | null;
+  /** true = always re-run the pipeline; false = reopen the saved answer when one exists */
+  pendingFresh?: boolean;
   onPendingQueryConsumed?: () => void;
   onSourcesExpand?: () => void;
   isInspectorOpen?: boolean;
@@ -1084,6 +1058,7 @@ export default function ThreadView({
   isMockActive = false,
   onToggleSidebar: _onToggleSidebar,
   pendingQuery,
+  pendingFresh = true,
   onPendingQueryConsumed,
   onSourcesExpand: _onSourcesExpand,
   isInspectorOpen = false,
@@ -1093,7 +1068,7 @@ export default function ThreadView({
 }: ThreadViewProps) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const emptyTextareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>(() => loadActiveThread());
   const [input, setInput] = useState('');
   const [emptyInput, setEmptyInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -1213,8 +1188,12 @@ export default function ThreadView({
   const handleSaveToCollection = (msg: Message) => {
     if (!msg.content) return;
     try {
+      const idx = messages.findIndex((m) => m.id === msg.id);
+      const question = idx > 0 && messages[idx - 1].role === 'user' ? messages[idx - 1] : null;
+      const query = msg.query || question?.content || 'Research Overview';
+      saveSnapshot(query, question ? [question, msg] : [msg], true);
       addToCollection({
-        query: msg.query || 'Research Overview',
+        query,
         content: msg.content.replace(/[#*`>\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220),
         confidence: msg.telemetry?.audit?.confidence,
       });
@@ -1839,12 +1818,50 @@ export default function ThreadView({
   };
 
   useEffect(() => {
-    if (pendingQuery && executedPendingRef.current !== pendingQuery) {
+    if (!pendingQuery) {
+      // Allow the same query to be opened again later (this view now stays mounted across tabs)
+      executedPendingRef.current = null;
+      return;
+    }
+    if (executedPendingRef.current !== pendingQuery) {
       executedPendingRef.current = pendingQuery;
-      executeQuery(pendingQuery);
+      const snapshot = pendingFresh ? null : getSnapshot(pendingQuery);
+      if (snapshot && snapshot.length > 0) {
+        // Instant, offline reopen of a saved answer: no pipeline re-run, no API cost
+        abortControllerRef.current?.abort();
+        setIsLoading(false);
+        isAutoScrollEnabledRef.current = false;
+        setMessages(snapshot);
+        requestAnimationFrame(() => messagesScrollRef.current?.scrollTo({ top: 0 }));
+      } else {
+        executeQuery(pendingQuery);
+      }
       if (onPendingQueryConsumed) onPendingQueryConsumed();
     }
   }, [pendingQuery]);
+
+  // Persist the open thread (survives reloads / app restarts) and snapshot each finished answer
+  const lastSnapshotIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (isLoading || isMockActive) return;
+    saveActiveThread(messages);
+    for (let i = messages.length - 1; i > 0; i--) {
+      const aria = messages[i];
+      if (aria.role !== 'aria') continue;
+      const user = messages[i - 1];
+      if (
+        user.role === 'user' &&
+        aria.content &&
+        !aria.error &&
+        aria.telemetry?.stage !== 'error' &&
+        lastSnapshotIdRef.current !== aria.id
+      ) {
+        lastSnapshotIdRef.current = aria.id;
+        saveSnapshot(aria.query || user.content, [user, aria]);
+      }
+      break;
+    }
+  }, [messages, isLoading, isMockActive]);
 
   const handleCopy = (msgId: string, content: string) => {
     navigator.clipboard.writeText(content);
@@ -2022,22 +2039,22 @@ export default function ThreadView({
   };
 
   return (
-    <div className={`flex-1 flex flex-col ${isFocusMode ? 'max-w-3xl' : 'max-w-4xl'} mx-auto w-full relative h-full overflow-hidden select-text bg-[#09090B]`}>
+    <div className={`flex-1 flex flex-col ${isFocusMode ? 'max-w-3xl' : 'max-w-4xl'} mx-auto w-full relative h-full overflow-hidden select-text bg-canvas`}>
       {/* Focus / Manuscript Mode Sticky Bar + 2px Hairline Progress */}
       {isFocusMode && (
-        <div className="shrink-0 bg-[#09090B] border-b border-white/[0.07] z-20">
+        <div className="shrink-0 bg-canvas border-b border-line z-20">
           <div className="px-4 sm:px-6 py-2 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--aria-accent)] truncate">
+            <span className="text-[11px] uppercase tracking-[0.06em] text-accent truncate">
               Manuscript Mode · {latestAriaMsg?.query || 'ARIA'}
             </span>
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowVerificationLens((v) => !v)}
-                className={`px-2 py-1 rounded-[5px] text-[10.5px] font-mono inline-flex items-center gap-1 border cursor-pointer transition-colors ${
+                className={`px-2 py-1 rounded-[5px] text-[10.5px] inline-flex items-center gap-1 border cursor-pointer transition-colors ${
                   showVerificationLens
-                    ? 'border-[var(--aria-accent)]/45 bg-[var(--aria-accent)]/12 text-[var(--aria-accent)]'
-                    : 'border-white/[0.08] text-[#8B8B8E] hover:text-[#EDEDED]'
+                    ? 'border-accent/45 bg-accent/12 text-accent'
+                    : 'border-line text-fg-secondary hover:text-fg'
                 }`}
                 title="Toggle Optical Verification Lens"
               >
@@ -2047,7 +2064,7 @@ export default function ThreadView({
               <button
                 type="button"
                 onClick={onToggleFocus}
-                className="px-2 py-1 rounded-[5px] text-[10.5px] font-mono inline-flex items-center gap-1 border border-white/[0.08] text-[#EDEDED] hover:bg-white/[0.06] cursor-pointer transition-colors"
+                className="px-2 py-1 rounded-[5px] text-[10.5px] inline-flex items-center gap-1 border border-line text-fg hover:bg-fg/[0.06] cursor-pointer transition-colors"
                 title="Exit Manuscript Mode (F)"
               >
                 <Minimize2 size={12} />
@@ -2063,13 +2080,13 @@ export default function ThreadView({
 
       {/* Thread Header: desktop only (>= md:flex), hidden in Focus Mode */}
       {!isFocusMode && (
-        <div className="hidden md:flex px-6 py-3 border-b border-white/[0.07] justify-between items-center bg-[#09090B] shrink-0">
+        <div className="hidden md:flex px-6 py-3 border-b border-line justify-between items-center bg-canvas shrink-0">
           <div className="flex items-center gap-3">
-            <span className="text-[13px] font-medium text-[#EDEDED] font-sans tracking-[-0.01em]">
+            <span className="text-[13px] font-medium text-fg font-sans tracking-[-0.01em]">
               ARIA Workspace
             </span>
             {isMockActive && (
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-[4px] bg-[#111115] border border-[var(--aria-accent)] text-[var(--aria-accent)]">
+              <span className="text-[10px] px-2 py-0.5 rounded-[4px] bg-surface border border-accent text-accent">
                 MOCK DATA
               </span>
             )}
@@ -2079,7 +2096,7 @@ export default function ThreadView({
             {isLoading && (
               <button
                 onClick={handleStopGeneration}
-                className="px-2.5 py-1 bg-[#111115] hover:bg-[#18181E] border border-red-500/40 text-red-400 rounded-[6px] text-[11px] font-sans font-medium flex items-center gap-1.5 transition-colors transition-transform active:scale-[0.98] cursor-pointer"
+                className="px-2.5 py-1 bg-surface hover:bg-elevated border border-red-500/40 text-red-400 rounded-[6px] text-[11px] font-sans font-medium flex items-center gap-1.5 transition-ui active:scale-[0.98] cursor-pointer"
                 title="Stop streaming"
               >
                 <Square size={11} className="fill-current" />
@@ -2090,10 +2107,10 @@ export default function ThreadView({
             <button
               type="button"
               onClick={() => setShowVerificationLens((v) => !v)}
-              className={`p-1.5 rounded-[6px] transition-colors transition-transform cursor-pointer active:scale-[0.98] border ${
+              className={`p-1.5 rounded-[6px] transition-ui cursor-pointer active:scale-[0.98] border ${
                 showVerificationLens
-                  ? 'text-[var(--aria-accent)] bg-[#18181E] border-[var(--aria-accent)]/35'
-                  : 'text-[#8B8B8E] hover:text-[#EDEDED] hover:bg-[#111115] border-transparent'
+                  ? 'text-accent bg-elevated border-accent/35'
+                  : 'text-fg-secondary hover:text-fg hover:bg-surface border-transparent'
               }`}
               title="Toggle Optical Verification Lens (sentence-level entailment underlines)"
               aria-label="Toggle Optical Verification Lens"
@@ -2105,7 +2122,7 @@ export default function ThreadView({
             {onOpenShortcuts && (
               <button
                 onClick={onOpenShortcuts}
-                className="hidden md:inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono text-[#8B8B8E] hover:text-[#EDEDED] rounded-[6px] hover:bg-[#111115] border border-transparent hover:border-white/[0.08] transition-colors cursor-pointer"
+                className="hidden md:inline-flex items-center gap-1 px-2 py-1 text-[11px] text-fg-secondary hover:text-fg rounded-[6px] hover:bg-surface border border-transparent hover:border-line transition-colors cursor-pointer"
                 title="Keyboard Shortcuts (?)"
                 aria-label="Keyboard Shortcuts"
               >
@@ -2116,7 +2133,7 @@ export default function ThreadView({
 
             <button
               onClick={onToggleFocus}
-              className="p-1.5 text-[#8B8B8E] hover:text-[#EDEDED] rounded-[6px] hover:bg-[#111115] transition-colors cursor-pointer active:scale-[0.98]"
+              className="p-1.5 text-fg-secondary hover:text-fg rounded-[6px] hover:bg-surface transition-colors cursor-pointer active:scale-[0.98]"
               title="Focus / Manuscript Mode (F)"
               aria-label="Toggle Focus Mode"
             >
@@ -2126,10 +2143,10 @@ export default function ThreadView({
             {onToggleInspector && (
               <button
                 onClick={onToggleInspector}
-                className={`p-1.5 rounded-[6px] transition-colors transition-transform cursor-pointer active:scale-[0.98] border ${
+                className={`p-1.5 rounded-[6px] transition-ui cursor-pointer active:scale-[0.98] border ${
                   isInspectorOpen
-                    ? 'text-[var(--aria-accent)] bg-[#18181E] border-[var(--aria-accent)]/35'
-                    : 'text-[#8B8B8E] hover:text-[#EDEDED] hover:bg-[#111115] border-transparent'
+                    ? 'text-accent bg-elevated border-accent/35'
+                    : 'text-fg-secondary hover:text-fg hover:bg-surface border-transparent'
                 }`}
                 title="Toggle Research Inspector (Ctrl+] / ⌘])"
                 aria-label="Toggle Research Inspector"
@@ -2154,9 +2171,9 @@ export default function ThreadView({
           <div className="flex-1 min-h-[70vh] flex flex-col items-center justify-center py-8 animate-fade-slide">
             <div className="w-full max-w-2xl text-center space-y-2 mb-6">
               {settings.showResearchPulse && pulse.queriesCount > 0 && (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-[#111115] border border-slate-200 dark:border-white/[0.08] text-[11px] font-mono text-slate-600 dark:text-[#8B8B8E] mb-1 animate-fade-slide">
-                  <Flame size={12} className="text-[var(--aria-accent)]" />
-                  <span className="tabular-nums text-slate-900 dark:text-[#EDEDED] font-medium">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-elevated dark:bg-surface border border-line dark:border-line text-[11px] text-fg-secondary dark:text-fg-secondary mb-1 animate-fade-slide">
+                  <Flame size={12} className="text-accent" />
+                  <span className="tabular-nums text-fg dark:text-fg font-medium">
                     {pulse.currentDayStreak}-day streak
                   </span>
                   <span className="text-slate-300 dark:text-white/15">·</span>
@@ -2169,18 +2186,19 @@ export default function ThreadView({
                   )}
                 </div>
               )}
-              <h1 className="text-[19px] sm:text-[24px] font-medium tracking-[-0.02em] text-slate-900 dark:text-zinc-100 font-sans">
+              <h1 className="font-serif text-[26px] sm:text-[34px] leading-[1.15] font-normal tracking-[-0.015em] text-fg">
                 What would you like to research?
               </h1>
-              <p className="text-[12px] text-slate-600 dark:text-zinc-400 leading-relaxed max-w-[300px] mx-auto font-sans">
-                Grounded scientific synthesis across verified knowledge graphs, dense vector indexes, and primary literature.
+              <p className="text-[13.5px] text-fg-secondary leading-relaxed max-w-[420px] mx-auto pt-1">
+                Answers built from primary literature, with every claim checked against its source. Click any citation
+                to see the exact passage.
               </p>
             </div>
 
             {/* Sleek Input Card */}
             <form
               onSubmit={handleEmptySubmit}
-              className="w-full max-w-2xl bg-white dark:bg-[#0B0F1A] border border-slate-200 dark:border-white/[0.08] focus-within:border-slate-400 dark:focus-within:border-white/[0.18] rounded-2xl p-3 shadow-sm dark:shadow-xl transition-colors transition-transform duration-150"
+              className="w-full max-w-2xl bg-surface border border-line focus-within:border-accent/50 rounded-[12px] p-3 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.25)] transition-ui duration-150"
             >
               <textarea
                 ref={emptyTextareaRef}
@@ -2197,13 +2215,13 @@ export default function ThreadView({
                     handleEmptySubmit(e);
                   }
                 }}
-                placeholder="Ask a research question or enter a scientific concept..."
+                placeholder="Ask a research question, or paste a DOI, arXiv or PubMed link…"
                 rows={2}
-                className="w-full bg-transparent px-3 py-2.5 text-[13.5px] font-normal text-slate-900 dark:text-[#EDEDED] placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none resize-none leading-snug font-sans"
+                className="w-full bg-transparent px-3 py-2.5 text-[13.5px] font-normal text-fg dark:text-fg placeholder:text-fg-muted dark:placeholder:text-fg-muted focus:outline-none resize-none leading-snug font-sans"
                 aria-label="Research query"
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-white/[0.05] mt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line dark:border-line mt-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <DomainPicker
                     value={selectedTopic}
@@ -2214,14 +2232,14 @@ export default function ThreadView({
                   <button
                     type="button"
                     onClick={() => setSourceTier((prev) => (prev === 'all' ? 'peer_reviewed' : 'all'))}
-                    className={`px-2 py-1 rounded-lg border text-[11px] font-mono whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`px-2 py-1 rounded-[6px] border text-[11.5px] whitespace-nowrap transition-ui cursor-pointer ${
                       sourceTier === 'peer_reviewed'
-                        ? 'border-[var(--aria-accent)] bg-[var(--aria-accent)]/12 text-[var(--aria-accent)] font-semibold'
-                        : 'border-white/[0.08] bg-white/[0.04] text-zinc-400 hover:text-zinc-200'
+                        ? 'border-accent/50 bg-accent/12 text-accent font-medium'
+                        : 'border-line text-fg-secondary hover:text-fg hover:border-line-strong'
                     }`}
                     title="Toggle between All Verified Sources and Peer-Reviewed Academic Literature Only"
                   >
-                    {sourceTier === 'peer_reviewed' ? 'Peer-Rev' : 'Sources: All'}
+                    {sourceTier === 'peer_reviewed' ? 'Peer-reviewed only' : 'All sources'}
                   </button>
 
                   <button
@@ -2229,19 +2247,19 @@ export default function ThreadView({
                     onClick={() =>
                       setRecency((prev) => (prev === 'all' ? '5y' : prev === '5y' ? '2y' : 'all'))
                     }
-                    className={`px-2 py-1 rounded-lg border text-[11px] font-mono whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`px-2 py-1 rounded-[6px] border text-[11.5px] whitespace-nowrap transition-ui cursor-pointer ${
                       recency !== 'all'
-                        ? 'border-[var(--aria-accent)] bg-[var(--aria-accent)]/12 text-[var(--aria-accent)] font-semibold'
-                        : 'border-white/[0.08] bg-white/[0.04] text-zinc-400 hover:text-zinc-200'
+                        ? 'border-accent/50 bg-accent/12 text-accent font-medium'
+                        : 'border-line text-fg-secondary hover:text-fg hover:border-line-strong'
                     }`}
                     title="Cycle publication recency cutoff: Any Time -> Last 5 Years -> Last 2 Years"
                   >
-                    {recency === '2y' ? 'Time: 2Y' : recency === '5y' ? 'Time: 5Y' : 'Time: Any'}
+                    {recency === '2y' ? 'Last 2 years' : recency === '5y' ? 'Last 5 years' : 'Any date'}
                   </button>
 
                   {/* 3-Step Reading Depth Dial */}
                   <div
-                    className="inline-flex items-center p-0.5 rounded-lg border border-white/[0.08] bg-white/[0.03] text-[10.5px] font-mono"
+                    className="inline-flex items-center p-0.5 rounded-[6px] border border-line text-[11.5px]"
                     role="group"
                     aria-label="Reading Depth"
                     title="Calibrate synthesis depth: Foundational | Graduate | Specialist"
@@ -2261,8 +2279,8 @@ export default function ThreadView({
                           onClick={() => setReadingDepth(d.id)}
                           className={`px-1.5 sm:px-2 py-0.5 rounded-[5px] transition-colors cursor-pointer ${
                             active
-                              ? 'bg-[var(--aria-accent)]/18 text-[var(--aria-accent)] font-semibold'
-                              : 'text-zinc-400 hover:text-zinc-200'
+                              ? 'bg-accent/15 text-accent font-medium'
+                              : 'text-fg-secondary hover:text-fg'
                           }`}
                         >
                           <span className="sm:hidden">{d.short}</span>
@@ -2274,7 +2292,7 @@ export default function ThreadView({
                 </div>
 
                 <div className="flex items-center gap-2 ml-auto">
-                  <span className="hidden md:inline text-[11px] text-slate-500 dark:text-zinc-500 font-mono">
+                  <span className="hidden md:inline text-[11px] text-fg-muted dark:text-fg-muted">
                     / focus · ? shortcuts
                   </span>
                   <SearchSubmitButton
@@ -2294,7 +2312,7 @@ export default function ThreadView({
                     key={pill.id}
                     type="button"
                     onClick={() => executeQuery(pill.query)}
-                    className="text-[11.5px] font-sans text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 border border-slate-200 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/[0.14] bg-slate-50 dark:bg-white/[0.02] hover:bg-slate-100 dark:hover:bg-white/[0.05] rounded-full px-2.5 py-1 transition-colors transition-transform active:scale-[0.98] cursor-pointer"
+                    className="text-[11.5px] font-sans text-fg-secondary dark:text-fg-secondary hover:text-fg dark:hover:text-fg border border-line dark:border-line hover:border-line-strong dark:hover:border-line-strong bg-canvas dark:bg-fg/[0.02] hover:bg-elevated dark:hover:bg-fg/[0.05] rounded-full px-2.5 py-1 transition-ui active:scale-[0.98] cursor-pointer"
                   >
                     {pill.label}
                   </button>
@@ -2304,8 +2322,8 @@ export default function ThreadView({
 
             {/* Continue Recent Research (from History) */}
             {recentHistory.length > 0 && (
-              <div className="w-full max-w-2xl mt-8 pt-6 border-t border-slate-200 dark:border-white/[0.07]">
-                <div className="flex items-center gap-2 mb-3 text-[11px] font-sans font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-500">
+              <div className="w-full max-w-2xl mt-8 pt-6 border-t border-line dark:border-line">
+                <div className="flex items-center gap-2 mb-3 text-[11px] font-sans font-medium uppercase tracking-[0.06em] text-fg-muted dark:text-fg-muted">
                   <Clock size={12} />
                   <span>Continue Recent Research</span>
                 </div>
@@ -2314,13 +2332,21 @@ export default function ThreadView({
                     <button
                       key={h.id}
                       type="button"
-                      onClick={() => executeQuery(h.query)}
-                      className="w-full text-left px-3.5 py-2.5 bg-white hover:bg-slate-50 dark:bg-[#111115] dark:hover:bg-[#18181E] border border-slate-200 hover:border-slate-300 dark:border-white/[0.07] dark:hover:border-white/[0.14] rounded-[6px] text-[13px] font-sans text-slate-800 hover:text-slate-900 dark:text-[#EDEDED] dark:hover:text-white flex items-center justify-between group active:scale-[0.98] transition-colors transition-transform"
+                      onClick={() => {
+                        const snapshot = getSnapshot(h.query);
+                        if (snapshot && snapshot.length > 0) {
+                          isAutoScrollEnabledRef.current = false;
+                          setMessages(snapshot);
+                        } else {
+                          executeQuery(h.query);
+                        }
+                      }}
+                      className="w-full text-left px-3.5 py-2.5 bg-surface hover:bg-canvas dark:bg-surface dark:hover:bg-elevated border border-line hover:border-line-strong dark:border-line dark:hover:border-line-strong rounded-[6px] text-[13px] font-sans text-fg hover:text-fg dark:text-fg dark:hover:text-fg flex items-center justify-between group active:scale-[0.98] transition-ui"
                     >
                       <span className="truncate pr-4">{h.query}</span>
-                      <div className="flex items-center gap-2 shrink-0 text-[11px] font-mono text-slate-500 dark:text-[#71717A]">
+                      <div className="flex items-center gap-2 shrink-0 text-[11px] text-fg-muted dark:text-fg-muted">
                         {typeof h.confidence === 'number' && (
-                          <span className="text-blue-600 dark:text-[var(--aria-accent)] tabular-nums">
+                          <span className="text-accent dark:text-accent tabular-nums">
                             {Math.round(h.confidence * 100)}%
                           </span>
                         )}
@@ -2406,10 +2432,10 @@ export default function ThreadView({
 
       {/* Docked Composer (Visible once a query exists and not in Focus Mode) */}
       {messages.length > 0 && !isFocusMode && (
-        <div className="p-3 bg-slate-50/95 dark:bg-[#050811] border-t border-slate-200 dark:border-white/[0.06] shrink-0 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
+        <div className="p-3 bg-canvas/95 dark:bg-canvas border-t border-line dark:border-line shrink-0 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
           <form
             onSubmit={handleSubmit}
-            className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 max-w-4xl mx-auto bg-white dark:bg-[#0B0F1A] border border-slate-200 dark:border-white/[0.08] focus-within:border-slate-400 dark:focus-within:border-white/[0.18] rounded-2xl p-2 transition-colors duration-150 shadow-sm dark:shadow-none"
+            className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 max-w-4xl mx-auto bg-surface dark:bg-surface border border-line dark:border-line focus-within:border-line-strong dark:focus-within:border-line-strong rounded-2xl p-2 transition-colors duration-150 shadow-sm dark:shadow-none"
           >
             <div className="flex items-center gap-1 shrink-0">
               <DomainPicker
@@ -2421,28 +2447,28 @@ export default function ThreadView({
               <button
                 type="button"
                 onClick={() => setSourceTier((prev) => (prev === 'all' ? 'peer_reviewed' : 'all'))}
-                className={`px-2 py-1 rounded-lg border text-[10.5px] font-mono whitespace-nowrap transition-colors cursor-pointer ${
+                className={`px-2 py-1 rounded-lg border text-[10.5px] whitespace-nowrap transition-colors cursor-pointer ${
                   sourceTier === 'peer_reviewed'
-                    ? 'border-[var(--aria-accent)] bg-[var(--aria-accent)]/12 text-[var(--aria-accent)] font-semibold'
-                    : 'border-white/[0.08] bg-white/[0.04] text-zinc-400 hover:text-zinc-200'
+                    ? 'border-accent/50 bg-accent/12 text-accent font-medium'
+                    : 'border-line text-fg-secondary hover:text-fg hover:border-line-strong'
                 }`}
                 title="Toggle All Sources vs Peer-Reviewed Only"
               >
-                {sourceTier === 'peer_reviewed' ? 'Peer-Rev' : 'Sources: All'}
+                {sourceTier === 'peer_reviewed' ? 'Peer-reviewed only' : 'All sources'}
               </button>
               <button
                 type="button"
                 onClick={() =>
                   setRecency((prev) => (prev === 'all' ? '5y' : prev === '5y' ? '2y' : 'all'))
                 }
-                className={`px-2 py-1 rounded-lg border text-[10.5px] font-mono whitespace-nowrap transition-colors cursor-pointer ${
+                className={`px-2 py-1 rounded-lg border text-[10.5px] whitespace-nowrap transition-colors cursor-pointer ${
                   recency !== 'all'
-                    ? 'border-[var(--aria-accent)] bg-[var(--aria-accent)]/12 text-[var(--aria-accent)] font-semibold'
-                    : 'border-white/[0.08] bg-white/[0.04] text-zinc-400 hover:text-zinc-200'
+                    ? 'border-accent/50 bg-accent/12 text-accent font-medium'
+                    : 'border-line text-fg-secondary hover:text-fg hover:border-line-strong'
                 }`}
                 title="Recency window: Any Time / Last 5 Years / Last 2 Years"
               >
-                {recency === '2y' ? 'Time: 2Y' : recency === '5y' ? 'Time: 5Y' : 'Time: Any'}
+                {recency === '2y' ? 'Last 2 years' : recency === '5y' ? 'Last 5 years' : 'Any date'}
               </button>
               <button
                 type="button"
@@ -2451,10 +2477,10 @@ export default function ThreadView({
                     prev === 'foundational' ? 'graduate' : prev === 'graduate' ? 'specialist' : 'foundational'
                   )
                 }
-                className={`px-2 py-1 rounded-lg border text-[10.5px] font-mono whitespace-nowrap transition-colors cursor-pointer ${
+                className={`px-2 py-1 rounded-lg border text-[10.5px] whitespace-nowrap transition-colors cursor-pointer ${
                   readingDepth !== 'graduate'
-                    ? 'border-[var(--aria-accent)] bg-[var(--aria-accent)]/12 text-[var(--aria-accent)] font-semibold'
-                    : 'border-white/[0.08] bg-white/[0.04] text-zinc-400 hover:text-zinc-200'
+                    ? 'border-accent/50 bg-accent/12 text-accent font-medium'
+                    : 'border-line text-fg-secondary hover:text-fg hover:border-line-strong'
                 }`}
                 title="Cycle Reading Depth: Foundational -> Graduate -> Specialist"
               >
@@ -2483,7 +2509,7 @@ export default function ThreadView({
               }}
               placeholder="Ask a follow-up..."
               rows={1}
-              className="flex-1 min-h-[36px] max-h-[110px] bg-transparent px-3 py-2 text-[13px] font-normal text-slate-900 dark:text-[#EDEDED] placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none resize-none leading-[1.35] font-sans"
+              className="flex-1 min-h-[36px] max-h-[110px] bg-transparent px-3 py-2 text-[13px] font-normal text-fg dark:text-fg placeholder:text-fg-muted dark:placeholder:text-fg-muted focus:outline-none resize-none leading-[1.35] font-sans"
             />
 
             <SearchSubmitButton

@@ -9,6 +9,7 @@ import {
   EyeOff,
   ArrowLeft,
   KeyRound,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -250,24 +251,22 @@ export default function LoginScreen() {
 
   if (isRecoveryRoute) {
     return (
-      <div className="fixed inset-0 z-50 bg-[#050811] text-[#EDEDED] flex items-center justify-center p-4 select-none">
-        <div className="w-full max-w-md p-6 sm:p-8 bg-[#09090B] border border-white/[0.08] rounded-[10px] space-y-5 shadow-2xl">
-          <div className="flex items-center justify-between pb-3.5 border-b border-white/[0.07]">
-            <span className="text-[12px] font-mono font-semibold tracking-[-0.02em] text-[#EDEDED]">
-              ARIA RESEARCH ENGINE
+      <div className="fixed inset-0 z-50 bg-canvas text-fg flex items-center justify-center p-4 select-none">
+        <div className="w-full max-w-[400px] p-6 sm:p-8 bg-surface border border-line rounded-[12px] space-y-5 shadow-[0_12px_40px_-20px_rgba(0,0,0,0.45)] animate-fade-slide">
+          <div className="flex items-center justify-between pb-3.5 border-b border-line">
+            <span className="flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em] text-fg">
+              <img src="/aria-icon.svg" alt="" className="w-7 h-7" /> ARIA
             </span>
-            <span className="text-[11px] font-mono text-[#71717A] tabular-nums">
-              RECOVERY
-            </span>
+            <span className="text-[12px] text-fg-muted">Account recovery</span>
           </div>
 
           <div className="flex items-start gap-2.5">
-            <KeyRound size={18} className="text-[var(--aria-accent)] shrink-0 mt-1" />
+            <KeyRound size={18} className="text-accent shrink-0 mt-1" />
             <div>
-              <h1 className="text-[20px] font-semibold text-[#EDEDED] tracking-[-0.02em]">
+              <h1 className="text-[20px] font-semibold text-fg tracking-[-0.02em]">
                 Set New Password
               </h1>
-              <p className="text-[12.5px] text-[#8B8B8E] leading-relaxed mt-1">
+              <p className="text-[12.5px] text-fg-secondary leading-relaxed mt-1">
                 Choose a strong password for your ARIA researcher account.
               </p>
             </div>
@@ -290,11 +289,11 @@ export default function LoginScreen() {
           {!recoveryUpdated ? (
             <form onSubmit={handleSetNewPasswordSubmit} className="space-y-3.5">
               <div className="space-y-1">
-                <label className="text-[11px] font-mono text-[#8B8B8E] uppercase tracking-wider">
+                <label className="text-[11px] text-fg-secondary uppercase tracking-[0.06em]">
                   New Password
                 </label>
                 <div className="relative">
-                  <Lock size={14} className="absolute left-3 top-3 text-[#71717A]" />
+                  <Lock size={14} className="absolute left-3 top-3 text-fg-muted" />
                   <input
                     type={showNewPassword ? 'text' : 'password'}
                     value={newPassword}
@@ -305,14 +304,14 @@ export default function LoginScreen() {
                     placeholder="Minimum 8 characters"
                     disabled={isSubmitting}
                     autoComplete="new-password"
-                    className="w-full bg-[#111115] pl-9 pr-10 py-2 text-[13px] text-[#EDEDED] placeholder-[#71717A] border border-white/[0.08] focus:border-[var(--aria-accent)]/50 focus:outline-none rounded-[6px] transition-colors font-mono"
+                    className="w-full bg-surface pl-9 pr-10 py-2 text-[13px] text-fg placeholder-fg-muted border border-line focus:border-accent/50 focus:outline-none rounded-[6px] transition-colors"
                     aria-label="New password"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword(!showNewPassword)}
                     tabIndex={-1}
-                    className="absolute right-2.5 top-2.5 text-[#71717A] hover:text-[#EDEDED] p-0.5 rounded cursor-pointer"
+                    className="absolute right-2.5 top-2.5 text-fg-muted hover:text-fg p-0.5 rounded cursor-pointer"
                     aria-label={showNewPassword ? 'Hide password' : 'Show password'}
                   >
                     {showNewPassword ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -321,11 +320,11 @@ export default function LoginScreen() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-mono text-[#8B8B8E] uppercase tracking-wider">
+                <label className="text-[11px] text-fg-secondary uppercase tracking-[0.06em]">
                   Confirm New Password
                 </label>
                 <div className="relative">
-                  <Lock size={14} className="absolute left-3 top-3 text-[#71717A]" />
+                  <Lock size={14} className="absolute left-3 top-3 text-fg-muted" />
                   <input
                     type={showNewPassword ? 'text' : 'password'}
                     value={confirmNewPassword}
@@ -336,21 +335,21 @@ export default function LoginScreen() {
                     placeholder="Re-enter password"
                     disabled={isSubmitting}
                     autoComplete="new-password"
-                    className="w-full bg-[#111115] pl-9 pr-3 py-2 text-[13px] text-[#EDEDED] placeholder-[#71717A] border border-white/[0.08] focus:border-[var(--aria-accent)]/50 focus:outline-none rounded-[6px] transition-colors font-mono"
+                    className="w-full bg-surface pl-9 pr-3 py-2 text-[13px] text-fg placeholder-fg-muted border border-line focus:border-accent/50 focus:outline-none rounded-[6px] transition-colors"
                     aria-label="Confirm new password"
                   />
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-[6px] bg-[#111115] border border-white/[0.06] space-y-1">
+              <div className="p-2.5 rounded-[6px] bg-surface border border-line space-y-1">
                 {passwordStrengthChecks.map((rule) => (
-                  <div key={rule.label} className="flex items-center gap-2 text-[11px] font-mono">
+                  <div key={rule.label} className="flex items-center gap-2 text-[11px]">
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${
-                        rule.ok ? 'bg-emerald-400' : 'bg-[#52525B]'
+                        rule.ok ? 'bg-emerald-400' : 'bg-fg-muted'
                       }`}
                     />
-                    <span className={rule.ok ? 'text-emerald-400' : 'text-[#8B8B8E]'}>{rule.label}</span>
+                    <span className={rule.ok ? 'text-emerald-400' : 'text-fg-secondary'}>{rule.label}</span>
                   </div>
                 ))}
               </div>
@@ -358,11 +357,11 @@ export default function LoginScreen() {
               <button
                 type="submit"
                 disabled={isSubmitting || newPassword.length < 8 || newPassword !== confirmNewPassword}
-                className="w-full py-2.5 px-4 bg-[#EDEDED] hover:bg-white text-[#09090B] font-medium text-[13px] rounded-[6px] flex items-center justify-center gap-2 transition-colors transition-transform active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
+                className="w-full py-2.5 px-4 bg-accent hover:bg-accent-hover text-accent-fg disabled:hover:bg-accent font-medium text-[13px] rounded-[6px] flex items-center justify-center gap-2 transition-ui active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 size={14} className="animate-spin text-[#09090B]" />
+                    <Loader2 size={14} className="animate-spin text-accent-fg" />
                     <span>Updating Password...</span>
                   </>
                 ) : (
@@ -374,7 +373,7 @@ export default function LoginScreen() {
             <button
               type="button"
               onClick={() => clearPasswordRecovery()}
-              className="w-full py-2.5 px-4 bg-[#EDEDED] hover:bg-white text-[#09090B] font-medium text-[13px] rounded-[6px] flex items-center justify-center gap-2 transition-colors transition-transform cursor-pointer"
+              className="w-full py-2.5 px-4 bg-accent hover:bg-accent-hover text-accent-fg disabled:hover:bg-accent font-medium text-[13px] rounded-[6px] flex items-center justify-center gap-2 transition-ui cursor-pointer"
             >
               <span>{user ? 'Enter Workspace' : 'Continue to Sign In'}</span>
             </button>
@@ -387,7 +386,7 @@ export default function LoginScreen() {
               setAuthSuccess(null);
               clearPasswordRecovery();
             }}
-            className="w-full py-1.5 text-[12px] text-[#8B8B8E] hover:text-[#EDEDED] font-mono flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full py-1.5 text-[12px] text-fg-secondary hover:text-fg flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft size={12} />
             <span>Back to Sign In</span>
@@ -398,35 +397,35 @@ export default function LoginScreen() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#050811] text-[#EDEDED] flex items-center justify-center p-4 select-none">
-      <div className="w-full max-w-md p-6 sm:p-8 bg-[#09090B] border border-white/[0.08] rounded-[10px] space-y-5 shadow-2xl">
+    <div className="fixed inset-0 z-50 bg-canvas text-fg grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] overflow-y-auto select-none">
+      <LoginShowcase />
+      <div className="flex items-center justify-center px-5 py-10 sm:px-8 safe-pt safe-pb">
+      <div className="w-full max-w-[380px] space-y-5 animate-fade-slide">
         {/* Brand Header */}
-        <div className="flex items-center justify-between pb-3.5 border-b border-white/[0.07]">
-          <span className="text-[12px] font-mono font-semibold tracking-[-0.02em] text-[#EDEDED]">
-            ARIA RESEARCH ENGINE
-          </span>
-          <span className="text-[11px] font-mono text-[#71717A] tabular-nums">
-            v2.0
-          </span>
+        <div className="flex items-center gap-2.5 lg:hidden">
+          <img src="/aria-icon.svg" alt="" className="w-7 h-7" />
+          <span className="text-[15px] font-semibold tracking-[-0.01em] text-fg">ARIA</span>
         </div>
 
-        <div>
-          <h1 className="text-[20px] font-semibold text-[#EDEDED] tracking-[-0.02em]">
+        <div className="pt-2">
+          <h1 className="font-serif text-[28px] leading-tight font-normal text-fg tracking-[-0.015em]">
             {mode === 'signin'
-              ? 'Sign in to ARIA'
+              ? 'Welcome back'
               : mode === 'signup'
-              ? 'Create an Account'
+              ? 'Create your account'
               : 'Reset your password'}
           </h1>
-          <p className="text-[12.5px] text-[#8B8B8E] leading-relaxed mt-1">
+          <p className="text-[13.5px] text-fg-secondary leading-relaxed mt-2">
             {mode === 'forgot'
               ? 'Enter your email address and we will send a password recovery link.'
-              : 'Autonomous scientific synthesis with deterministic verification and primary source grounding.'}
+              : mode === 'signup'
+              ? 'Free to start. Research answers you can check, claim by claim.'
+              : 'Sign in to continue your research.'}
           </p>
         </div>
 
         {accountNotice && (
-          <div className="p-3 bg-[#09120E] border border-emerald-500/40 text-[12px] text-emerald-300 rounded-[6px] flex items-start justify-between gap-2">
+          <div className="p-3 bg-emerald-500/10 border border-emerald-500/40 text-[12px] text-emerald-600 dark:text-emerald-300 rounded-[6px] flex items-start justify-between gap-2">
             <div className="flex items-start gap-2">
               <CheckCircle2 size={14} className="shrink-0 mt-0.5 text-emerald-400" />
               <span className="leading-snug">{accountNotice}</span>
@@ -444,7 +443,7 @@ export default function LoginScreen() {
 
         {/* Mode Toggle: Sign In / Create Account */}
         {mode !== 'forgot' && (
-          <div className="grid grid-cols-2 p-1 bg-[#111115] border border-white/[0.06] rounded-[7px]">
+          <div className="grid grid-cols-2 p-1 bg-surface border border-line rounded-[7px]">
             <button
               type="button"
               onClick={() => {
@@ -452,10 +451,10 @@ export default function LoginScreen() {
                 setAuthError(null);
                 setAuthSuccess(null);
               }}
-              className={`py-1.5 text-[12px] font-mono font-medium rounded-[5px] transition-colors transition-transform cursor-pointer ${
+              className={`py-1.5 text-[12px] font-medium rounded-[5px] transition-ui cursor-pointer ${
                 mode === 'signin'
-                  ? 'bg-[#18181E] text-[#EDEDED] shadow-sm border border-white/[0.08]'
-                  : 'text-[#8B8B8E] hover:text-[#EDEDED]'
+                  ? 'bg-elevated text-fg shadow-sm border border-line'
+                  : 'text-fg-secondary hover:text-fg'
               }`}
             >
               Sign In
@@ -467,10 +466,10 @@ export default function LoginScreen() {
                 setAuthError(null);
                 setAuthSuccess(null);
               }}
-              className={`py-1.5 text-[12px] font-mono font-medium rounded-[5px] transition-colors transition-transform cursor-pointer ${
+              className={`py-1.5 text-[12px] font-medium rounded-[5px] transition-ui cursor-pointer ${
                 mode === 'signup'
-                  ? 'bg-[#18181E] text-[#EDEDED] shadow-sm border border-white/[0.08]'
-                  : 'text-[#8B8B8E] hover:text-[#EDEDED]'
+                  ? 'bg-elevated text-fg shadow-sm border border-line'
+                  : 'text-fg-secondary hover:text-fg'
               }`}
             >
               Create Account
@@ -491,7 +490,7 @@ export default function LoginScreen() {
                   type="button"
                   onClick={handleResendConfirmation}
                   disabled={resendCooldownSeconds > 0 || isResendingConfirm}
-                  className="px-2.5 py-1 text-[11px] font-mono rounded-[5px] border border-red-400/35 bg-red-500/10 text-red-200 hover:bg-red-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer tabular-nums"
+                  className="px-2.5 py-1 text-[11px] rounded-[5px] border border-red-400/35 bg-red-500/10 text-red-200 hover:bg-red-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer tabular-nums"
                 >
                   {isResendingConfirm
                     ? 'Sending...'
@@ -505,8 +504,8 @@ export default function LoginScreen() {
         )}
 
         {authSuccess && (
-          <div className="p-3 bg-[#090D11] border border-[var(--aria-accent)]/40 text-[12px] text-[var(--aria-accent)] rounded-[6px] flex items-start gap-2">
-            <CheckCircle2 size={14} className="shrink-0 mt-0.5 text-[var(--aria-accent)]" />
+          <div className="p-3 bg-[#090D11] border border-accent/40 text-[12px] text-accent rounded-[6px] flex items-start gap-2">
+            <CheckCircle2 size={14} className="shrink-0 mt-0.5 text-accent" />
             <span className="leading-snug">{authSuccess}</span>
           </div>
         )}
@@ -521,11 +520,11 @@ export default function LoginScreen() {
         {/* Primary Email + Password / Forgot Form */}
         <form onSubmit={handleEmailPasswordSubmit} className="space-y-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-mono text-[#8B8B8E] uppercase tracking-wider">
+            <label className="text-[11px] text-fg-secondary uppercase tracking-[0.06em]">
               Email
             </label>
             <div className="relative">
-              <Mail size={14} className="absolute left-3 top-3 text-[#71717A]" />
+              <Mail size={14} className="absolute left-3 top-3 text-fg-muted" />
               <input
                 type="email"
                 value={email}
@@ -536,7 +535,7 @@ export default function LoginScreen() {
                 placeholder="name@university.edu"
                 disabled={isSubmitting}
                 autoComplete="email"
-                className="w-full bg-[#111115] pl-9 pr-3 py-2 text-[13px] text-[#EDEDED] placeholder-[#71717A] border border-white/[0.08] focus:border-[var(--aria-accent)]/50 focus:outline-none rounded-[6px] transition-colors"
+                className="w-full bg-surface pl-9 pr-3 py-2 text-[13px] text-fg placeholder-fg-muted border border-line focus:border-accent/50 focus:outline-none rounded-[6px] transition-colors"
                 aria-label="Email address"
               />
             </div>
@@ -545,11 +544,11 @@ export default function LoginScreen() {
           {mode !== 'forgot' && (
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <label className="text-[11px] font-mono text-[#8B8B8E] uppercase tracking-wider">
+                <label className="text-[11px] text-fg-secondary uppercase tracking-[0.06em]">
                   Password
                 </label>
                 {mode === 'signup' ? (
-                  <span className="text-[10px] font-mono text-[#71717A]">
+                  <span className="text-[10px] text-fg-muted">
                     min 8 chars
                   </span>
                 ) : (
@@ -561,14 +560,14 @@ export default function LoginScreen() {
                       setAuthSuccess(null);
                       setGitHubError(null);
                     }}
-                    className="text-[11px] font-mono text-[var(--aria-accent)] hover:text-[#93C5FD] transition-colors cursor-pointer"
+                    className="text-[11px] text-accent hover:text-accent-hover transition-ui cursor-pointer"
                   >
                     Forgot password?
                   </button>
                 )}
               </div>
               <div className="relative">
-                <Lock size={14} className="absolute left-3 top-3 text-[#71717A]" />
+                <Lock size={14} className="absolute left-3 top-3 text-fg-muted" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
@@ -579,14 +578,14 @@ export default function LoginScreen() {
                   placeholder="••••••••"
                   disabled={isSubmitting}
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  className="w-full bg-[#111115] pl-9 pr-10 py-2 text-[13px] text-[#EDEDED] placeholder-[#71717A] border border-white/[0.08] focus:border-[var(--aria-accent)]/50 focus:outline-none rounded-[6px] transition-colors font-mono"
+                  className="w-full bg-surface pl-9 pr-10 py-2 text-[13px] text-fg placeholder-fg-muted border border-line focus:border-accent/50 focus:outline-none rounded-[6px] transition-colors"
                   aria-label="Password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   tabIndex={-1}
-                  className="absolute right-2.5 top-2.5 text-[#71717A] hover:text-[#EDEDED] p-0.5 rounded cursor-pointer transition-colors"
+                  className="absolute right-2.5 top-2.5 text-fg-muted hover:text-fg p-0.5 rounded cursor-pointer transition-colors"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -603,11 +602,11 @@ export default function LoginScreen() {
               (mode !== 'forgot' && !password) ||
               (mode === 'forgot' && resetCooldownSeconds > 0)
             }
-            className="w-full py-2.5 px-4 bg-[#EDEDED] hover:bg-white text-[#09090B] font-medium text-[13px] rounded-[6px] flex items-center justify-center gap-2 transition-colors transition-transform active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
+            className="w-full py-2.5 px-4 bg-accent hover:bg-accent-hover text-accent-fg disabled:hover:bg-accent font-medium text-[13px] rounded-[6px] flex items-center justify-center gap-2 transition-ui active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
           >
             {isSubmitting ? (
               <>
-                <Loader2 size={14} className="animate-spin text-[#09090B]" />
+                <Loader2 size={14} className="animate-spin text-accent-fg" />
                 <span>
                   {mode === 'signin'
                     ? 'Signing In...'
@@ -635,7 +634,7 @@ export default function LoginScreen() {
                 setAuthError(null);
                 setAuthSuccess(null);
               }}
-              className="w-full py-1.5 text-[12px] text-[#8B8B8E] hover:text-[#EDEDED] font-mono flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-1.5 text-[12px] text-fg-secondary hover:text-fg flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <ArrowLeft size={12} />
               <span>Back to Sign In</span>
@@ -647,11 +646,11 @@ export default function LoginScreen() {
           <>
             {/* Divider */}
             <div className="flex items-center gap-3 pt-1">
-              <div className="flex-1 h-[1px] bg-white/[0.07]" />
-              <span className="text-[10.5px] font-mono text-[#71717A] uppercase tracking-wider">
+              <div className="flex-1 h-[1px] bg-fg/[0.07]" />
+              <span className="text-[10.5px] text-fg-muted uppercase tracking-[0.06em]">
                 or continue with
               </span>
-              <div className="flex-1 h-[1px] bg-white/[0.07]" />
+              <div className="flex-1 h-[1px] bg-fg/[0.07]" />
             </div>
 
             {/* Continue with GitHub Button */}
@@ -659,11 +658,11 @@ export default function LoginScreen() {
               type="button"
               onClick={handleGitHub}
               disabled={isGitHubLoading}
-              className="w-full py-2.5 px-4 bg-[#111115] hover:bg-[#18181E] border border-white/[0.08] hover:border-white/[0.16] text-[#EDEDED] text-[13px] font-medium rounded-[6px] flex items-center justify-center gap-2.5 transition-colors transition-transform active:scale-[0.98] cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 px-4 bg-surface hover:bg-elevated border border-line hover:border-line-strong text-fg text-[13px] font-medium rounded-[6px] flex items-center justify-center gap-2.5 transition-ui active:scale-[0.98] cursor-pointer disabled:opacity-50"
             >
               {isGitHubLoading ? (
                 <>
-                  <Loader2 size={15} className="animate-spin text-[#EDEDED]" />
+                  <Loader2 size={15} className="animate-spin text-fg" />
                   <span>Connecting to GitHub...</span>
                 </>
               ) : (
@@ -678,12 +677,73 @@ export default function LoginScreen() {
           </>
         )}
 
-        {/* Security Footer */}
-        <div className="pt-3 border-t border-white/[0.07] flex items-center justify-between text-[10.5px] font-mono text-[#71717A]">
-          <span>PKCE SHA-256</span>
-          <span>SUPABASE AUTH</span>
-        </div>
+        {/* Trust Footer */}
+        <p className="pt-4 border-t border-line text-[11.5px] leading-relaxed text-fg-muted flex items-start gap-2">
+          <ShieldCheck size={13} className="shrink-0 mt-0.5" />
+          <span>Encrypted sign-in. Your history and saved reports are stored on this device.</span>
+        </p>
+      </div>
       </div>
     </div>
+  );
+}
+
+/** Desktop-only left panel: what ARIA does, shown with a worked example instead of adjectives. */
+function LoginShowcase() {
+  return (
+    <aside className="hidden lg:flex flex-col justify-between p-12 xl:p-16 bg-sidebar border-r border-line relative overflow-hidden">
+      <div className="flex items-center gap-2.5">
+        <img src="/aria-icon.svg" alt="" className="w-7 h-7" />
+        <span className="text-[15px] font-semibold tracking-[-0.01em] text-fg">ARIA</span>
+      </div>
+
+      <div className="max-w-[520px] space-y-8">
+        <h2 className="font-serif text-[40px] xl:text-[46px] leading-[1.08] tracking-[-0.02em] text-fg">
+          Research you can check, <em className="text-accent not-italic">claim by claim.</em>
+        </h2>
+
+        {/* Worked example: a sentence, its citation, and the passage that supports it */}
+        <figure className="rounded-[10px] border border-line bg-surface p-5 space-y-4 shadow-[0_12px_32px_-16px_rgba(0,0,0,0.35)]">
+          <p className="font-serif text-[16px] leading-[1.65] text-fg">
+            <span className="border-b-[1.5px] border-emerald-500/60 pb-px">
+              Regular aerobic exercise is associated with increased hippocampal volume in older adults
+            </span>
+            <sup className="ml-1 px-1.5 py-0.5 rounded-[4px] bg-accent/15 text-accent text-[11px] font-sans font-semibold not-italic">
+              1
+            </sup>
+          </p>
+          <div className="rounded-[8px] bg-canvas border border-line p-3.5 space-y-2">
+            <div className="flex items-center justify-between text-[11.5px]">
+              <span className="text-fg-secondary">Source 1 · Peer-reviewed</span>
+              <span className="inline-flex items-center gap-1 text-emerald-500">
+                <CheckCircle2 size={12} /> Supported
+              </span>
+            </div>
+            <p className="text-[12.5px] leading-relaxed text-fg-secondary">
+              “…aerobic exercise training increases the size of the anterior hippocampus, leading to improvements in
+              spatial memory.”
+            </p>
+          </div>
+          <figcaption className="text-[11.5px] text-fg-muted">Example of a verified claim with its evidence passage.</figcaption>
+        </figure>
+
+        <ul className="grid grid-cols-3 gap-6 text-[12.5px] leading-relaxed">
+          <li>
+            <p className="text-fg font-medium">Primary sources</p>
+            <p className="text-fg-secondary mt-1">OpenAlex, arXiv, PubMed, Crossref and Semantic Scholar.</p>
+          </li>
+          <li>
+            <p className="text-fg font-medium">Verified claims</p>
+            <p className="text-fg-secondary mt-1">Each sentence is checked against the passage it cites.</p>
+          </li>
+          <li>
+            <p className="text-fg font-medium">Ready to publish</p>
+            <p className="text-fg-secondary mt-1">PDF, LaTeX, BibTeX, RIS and APA, IEEE or Chicago.</p>
+          </li>
+        </ul>
+      </div>
+
+      <p className="text-[11.5px] text-fg-muted">Web · Windows · Android</p>
+    </aside>
   );
 }

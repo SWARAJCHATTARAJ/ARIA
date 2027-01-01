@@ -66,10 +66,10 @@ const RESEARCH_DOMAINS = [
 ] as const;
 
 const THEME_PRESETS: Array<{ id: ThemePreset; label: string; accent: string; desc: string }> = [
-  { id: 'cyber-cyan', label: 'Cyber Cyan', accent: '#60A5FA', desc: 'Precision obsidian dark + cobalt accent' },
-  { id: 'emerald-biolab', label: 'Emerald Biolab', accent: '#34D399', desc: 'Life-science calm teal + emerald highlights' },
-  { id: 'obsidian-gold', label: 'Obsidian Gold', accent: '#F59E0B', desc: 'Nocturnal amber contrast for deep review' },
-  { id: 'solaris-paper', label: 'Solaris Paper', accent: '#B45309', desc: 'Archival warm monograph alabaster paper' },
+  { id: 'cyber-cyan', label: 'Ink', accent: '#8EB1F2', desc: 'Neutral graphite with a restrained ink-blue accent' },
+  { id: 'emerald-biolab', label: 'Lab', accent: '#6CC3A0', desc: 'Cool slate with a muted verdigris accent' },
+  { id: 'obsidian-gold', label: 'Graphite', accent: '#D6AD62', desc: 'Near-black with a brass accent for long sessions' },
+  { id: 'solaris-paper', label: 'Paper', accent: '#A4470F', desc: 'Warm manuscript stock for print-like reading' },
 ];
 
 function SettingToggle({
@@ -86,11 +86,11 @@ function SettingToggle({
   return (
     <div
       onClick={onToggle}
-      className="flex items-center justify-between gap-4 p-3.5 bg-[#09090B] border border-white/[0.07] rounded-[6px] cursor-pointer hover:border-white/[0.14] transition-colors"
+      className="flex items-center justify-between gap-4 p-3.5 bg-canvas border border-line rounded-[6px] cursor-pointer hover:border-line-strong transition-colors"
     >
       <div className="min-w-0">
-        <p className="text-[13px] font-medium text-[#EDEDED]">{label}</p>
-        <p className="text-[11px] text-[#8B8B8E] mt-0.5 leading-relaxed">{description}</p>
+        <p className="text-[13px] font-medium text-fg">{label}</p>
+        <p className="text-[11px] text-fg-secondary mt-0.5 leading-relaxed">{description}</p>
       </div>
       <button
         type="button"
@@ -101,11 +101,11 @@ function SettingToggle({
           onToggle();
         }}
         className={`w-9 h-5 p-0.5 rounded-[4px] transition-colors shrink-0 ${
-          checked ? 'bg-[var(--aria-accent)]' : 'bg-[#18181E] border border-white/[0.1]'
+          checked ? 'bg-accent' : 'bg-elevated border border-line-strong'
         }`}
       >
         <span
-          className={`block w-4 h-4 bg-white rounded-[3px] transition-transform ${
+          className={`block w-4 h-4 bg-white shadow-sm rounded-[3px] transition-transform duration-200 ease-out ${
             checked ? 'translate-x-4' : 'translate-x-0'
           }`}
         />
@@ -257,23 +257,23 @@ export default function SettingsView() {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#09090B] overflow-hidden select-text text-[#EDEDED]">
+    <div className="flex-1 flex flex-col h-full bg-canvas overflow-hidden select-text text-fg">
       {/* Header */}
-      <div className="px-5 sm:px-8 py-4 border-b border-white/[0.07] bg-[#09090B] shrink-0 flex items-center justify-between gap-4">
+      <div className="px-5 sm:px-8 py-4 border-b border-line bg-canvas shrink-0 flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-[20px] sm:text-[22px] font-semibold text-[#EDEDED] tracking-[-0.025em] flex items-center gap-2">
-            <Sliders size={18} className="text-[var(--aria-accent)]" />
+          <h1 className="text-[20px] sm:text-[22px] font-semibold text-fg tracking-[-0.025em] flex items-center gap-2">
+            <Sliders size={18} className="text-accent" />
             <span>Workspace Settings</span>
           </h1>
-          <p className="text-[11.5px] font-mono text-[#8B8B8E] mt-0.5">
+          <p className="text-[11.5px] text-fg-secondary mt-0.5">
             Verification strictness, reading typography, academic export pack, and system diagnostics.
           </p>
         </div>
       </div>
 
       {/* Mobile / Android Segmented Tabs */}
-      <div className="md:hidden px-4 py-2.5 border-b border-white/[0.07] bg-[#0C0C0F] shrink-0 overflow-x-auto">
-        <div className="grid grid-cols-4 gap-1 p-0.5 rounded-[8px] bg-[#09090B] border border-white/[0.07] min-w-[320px]">
+      <div className="md:hidden px-4 py-2.5 border-b border-line bg-sidebar shrink-0 overflow-x-auto">
+        <div className="grid grid-cols-4 gap-1 p-0.5 rounded-[8px] bg-canvas border border-line min-w-[320px]">
           {SECTIONS.map((sec) => {
             const Icon = sec.icon;
             const active = activeSection === sec.id;
@@ -282,11 +282,11 @@ export default function SettingsView() {
                 key={sec.id}
                 type="button"
                 onClick={() => setActiveSection(sec.id)}
-                className={`py-1.5 px-2 rounded-[6px] text-[11px] font-mono flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-                  active ? 'bg-[#18181E] text-[#EDEDED] font-semibold' : 'text-[#71717A] hover:text-[#EDEDED]'
+                className={`py-1.5 px-2 rounded-[6px] text-[11px] flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+                  active ? 'bg-elevated text-fg font-semibold' : 'text-fg-muted hover:text-fg'
                 }`}
               >
-                <Icon size={12} className={active ? 'text-[var(--aria-accent)]' : ''} />
+                <Icon size={12} className={active ? 'text-accent' : ''} />
                 <span>{sec.shortLabel}</span>
               </button>
             );
@@ -297,7 +297,7 @@ export default function SettingsView() {
       {/* Main Responsive Container */}
       <div className="flex-1 flex overflow-hidden">
         {/* Desktop Sidebar Navigation */}
-        <aside className="hidden md:flex flex-col w-60 shrink-0 border-r border-white/[0.07] bg-[#0C0C0F] p-4 space-y-1.5">
+        <aside className="hidden md:flex flex-col w-60 shrink-0 border-r border-line bg-sidebar p-4 space-y-1.5">
           {SECTIONS.map((sec) => {
             const Icon = sec.icon;
             const active = activeSection === sec.id;
@@ -306,36 +306,36 @@ export default function SettingsView() {
                 key={sec.id}
                 type="button"
                 onClick={() => setActiveSection(sec.id)}
-                className={`w-full text-left px-3 py-2.5 rounded-[7px] text-[12.5px] font-medium flex items-center gap-2.5 transition-colors transition-transform cursor-pointer ${
+                className={`w-full text-left px-3 py-2.5 rounded-[7px] text-[12.5px] font-medium flex items-center gap-2.5 transition-ui cursor-pointer ${
                   active
-                    ? 'bg-[#18181E] text-[#EDEDED] border border-white/[0.08]'
-                    : 'text-[#8B8B8E] hover:text-[#EDEDED] hover:bg-white/[0.03] border border-transparent'
+                    ? 'bg-elevated text-fg border border-line'
+                    : 'text-fg-secondary hover:text-fg hover:bg-fg/[0.03] border border-transparent'
                 }`}
               >
-                <Icon size={15} className={active ? 'text-[var(--aria-accent)] shrink-0' : 'text-[#71717A] shrink-0'} />
+                <Icon size={15} className={active ? 'text-accent shrink-0' : 'text-fg-muted shrink-0'} />
                 <span className="truncate">{sec.label}</span>
               </button>
             );
           })}
 
           {/* Compact Research Pulse Summary in Settings Rail */}
-          <div className="mt-auto pt-4 border-t border-white/[0.07]">
-            <div className="p-3 rounded-[7px] bg-[#09090B] border border-white/[0.07] space-y-1.5 font-mono text-[11px]">
-              <div className="flex items-center gap-1.5 text-[var(--aria-accent)] font-semibold">
+          <div className="mt-auto pt-4 border-t border-line">
+            <div className="p-3 rounded-[7px] bg-canvas border border-line space-y-1.5 text-[11px]">
+              <div className="flex items-center gap-1.5 text-accent font-semibold">
                 <Flame size={12} />
                 <span>Research Pulse</span>
               </div>
-              <div className="flex justify-between text-[#8B8B8E]">
+              <div className="flex justify-between text-fg-secondary">
                 <span>Day streak</span>
-                <span className="text-[#EDEDED] tabular-nums">{pulse.currentDayStreak}d</span>
+                <span className="text-fg tabular-nums">{pulse.currentDayStreak}d</span>
               </div>
-              <div className="flex justify-between text-[#8B8B8E]">
+              <div className="flex justify-between text-fg-secondary">
                 <span>Verified claims</span>
-                <span className="text-[#EDEDED] tabular-nums">{pulse.verifiedClaimsRead}</span>
+                <span className="text-fg tabular-nums">{pulse.verifiedClaimsRead}</span>
               </div>
-              <div className="flex justify-between text-[#8B8B8E]">
+              <div className="flex justify-between text-fg-secondary">
                 <span>Sources inspected</span>
-                <span className="text-[#EDEDED] tabular-nums">{pulse.sourcesExplored}</span>
+                <span className="text-fg tabular-nums">{pulse.sourcesExplored}</span>
               </div>
             </div>
           </div>
@@ -349,17 +349,17 @@ export default function SettingsView() {
                ========================================================= */}
             {activeSection === 'research' && (
               <>
-                <section className="p-5 bg-[#111115] border border-white/[0.07] rounded-[8px] space-y-4">
-                  <div className="pb-3 border-b border-white/[0.05]">
-                    <h2 className="text-[15px] font-semibold text-[#EDEDED]">Citation &amp; Retrieval Defaults</h2>
-                    <p className="text-[12px] text-[#8B8B8E] mt-0.5">
+                <section className="p-5 bg-surface border border-line rounded-[8px] space-y-4">
+                  <div className="pb-3 border-b border-line">
+                    <h2 className="text-[15px] font-semibold text-fg">Citation &amp; Retrieval Defaults</h2>
+                    <p className="text-[12px] text-fg-secondary mt-0.5">
                       Configure default citation copy style, peer-reviewed scoping, recency cutoff, and entailment strictness.
                     </p>
                   </div>
 
                   {/* Citation Style */}
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-mono uppercase tracking-wider text-[#8B8B8E]">
+                    <label className="text-[11px] uppercase tracking-[0.06em] text-fg-secondary">
                       Default Citation Format
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -375,10 +375,10 @@ export default function SettingsView() {
                           key={st.id}
                           type="button"
                           onClick={() => onUpdateSettings({ defaultCitationStyle: st.id })}
-                          className={`py-2 px-3 rounded-[6px] border text-[12px] font-mono transition-colors transition-transform cursor-pointer ${
+                          className={`py-2 px-3 rounded-[6px] border text-[12px] transition-ui cursor-pointer ${
                             settings.defaultCitationStyle === st.id
-                              ? 'border-[var(--aria-accent)] bg-[#18181E] text-[var(--aria-accent)] font-semibold'
-                              : 'border-white/[0.07] bg-[#09090B] text-[#8B8B8E] hover:text-[#EDEDED]'
+                              ? 'border-accent bg-elevated text-accent font-semibold'
+                              : 'border-line bg-canvas text-fg-secondary hover:text-fg'
                           }`}
                         >
                           {st.label}
@@ -390,7 +390,7 @@ export default function SettingsView() {
                   {/* Default Source Policy & Recency */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-mono uppercase tracking-wider text-[#8B8B8E]">
+                      <label className="text-[11px] uppercase tracking-[0.06em] text-fg-secondary">
                         Default Source Policy
                       </label>
                       <div className="grid grid-cols-2 gap-2">
@@ -404,10 +404,10 @@ export default function SettingsView() {
                             key={opt.id}
                             type="button"
                             onClick={() => onUpdateSettings({ defaultSourceTier: opt.id })}
-                            className={`py-2 px-2.5 rounded-[6px] border text-[11.5px] font-mono transition-colors transition-transform cursor-pointer ${
+                            className={`py-2 px-2.5 rounded-[6px] border text-[11.5px] transition-ui cursor-pointer ${
                               settings.defaultSourceTier === opt.id
-                                ? 'border-[var(--aria-accent)] bg-[#18181E] text-[var(--aria-accent)] font-semibold'
-                                : 'border-white/[0.07] bg-[#09090B] text-[#8B8B8E] hover:text-[#EDEDED]'
+                                ? 'border-accent bg-elevated text-accent font-semibold'
+                                : 'border-line bg-canvas text-fg-secondary hover:text-fg'
                             }`}
                           >
                             {opt.label}
@@ -417,7 +417,7 @@ export default function SettingsView() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-mono uppercase tracking-wider text-[#8B8B8E]">
+                      <label className="text-[11px] uppercase tracking-[0.06em] text-fg-secondary">
                         Default Publication Recency
                       </label>
                       <div className="grid grid-cols-3 gap-2">
@@ -432,10 +432,10 @@ export default function SettingsView() {
                             key={opt.id}
                             type="button"
                             onClick={() => onUpdateSettings({ defaultRecency: opt.id })}
-                            className={`py-2 px-2 rounded-[6px] border text-[11.5px] font-mono transition-colors transition-transform cursor-pointer ${
+                            className={`py-2 px-2 rounded-[6px] border text-[11.5px] transition-ui cursor-pointer ${
                               settings.defaultRecency === opt.id
-                                ? 'border-[var(--aria-accent)] bg-[#18181E] text-[var(--aria-accent)] font-semibold'
-                                : 'border-white/[0.07] bg-[#09090B] text-[#8B8B8E] hover:text-[#EDEDED]'
+                                ? 'border-accent bg-elevated text-accent font-semibold'
+                                : 'border-line bg-canvas text-fg-secondary hover:text-fg'
                             }`}
                           >
                             {opt.label}
@@ -448,7 +448,7 @@ export default function SettingsView() {
                   {/* Entailment Strictness & Mode */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-mono uppercase tracking-wider text-[#8B8B8E]">
+                      <label className="text-[11px] uppercase tracking-[0.06em] text-fg-secondary">
                         Entailment Strictness
                       </label>
                       <div className="grid grid-cols-2 gap-2">
@@ -462,21 +462,21 @@ export default function SettingsView() {
                             key={opt.id}
                             type="button"
                             onClick={() => onUpdateSettings({ entailmentStrictness: opt.id })}
-                            className={`p-2.5 rounded-[6px] border text-left transition-colors transition-transform cursor-pointer ${
+                            className={`p-2.5 rounded-[6px] border text-left transition-ui cursor-pointer ${
                               settings.entailmentStrictness === opt.id
-                                ? 'border-[var(--aria-accent)] bg-[#18181E]'
-                                : 'border-white/[0.07] bg-[#09090B] hover:border-white/[0.14]'
+                                ? 'border-accent bg-elevated'
+                                : 'border-line bg-canvas hover:border-line-strong'
                             }`}
                           >
-                            <div className="text-[12px] font-mono font-semibold text-[#EDEDED]">{opt.label}</div>
-                            <div className="text-[10px] text-[#8B8B8E] mt-0.5 leading-snug">{opt.desc}</div>
+                            <div className="text-[12px] font-semibold text-fg">{opt.label}</div>
+                            <div className="text-[10px] text-fg-secondary mt-0.5 leading-snug">{opt.desc}</div>
                           </button>
                         ))}
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-mono uppercase tracking-wider text-[#8B8B8E]">
+                      <label className="text-[11px] uppercase tracking-[0.06em] text-fg-secondary">
                         Default Research Mode
                       </label>
                       <div className="grid grid-cols-2 gap-2">
@@ -490,14 +490,14 @@ export default function SettingsView() {
                             key={opt.id}
                             type="button"
                             onClick={() => onUpdateSettings({ defaultMode: opt.id })}
-                            className={`p-2.5 rounded-[6px] border text-left transition-colors transition-transform cursor-pointer ${
+                            className={`p-2.5 rounded-[6px] border text-left transition-ui cursor-pointer ${
                               settings.defaultMode === opt.id
-                                ? 'border-[var(--aria-accent)] bg-[#18181E]'
-                                : 'border-white/[0.07] bg-[#09090B] hover:border-white/[0.14]'
+                                ? 'border-accent bg-elevated'
+                                : 'border-line bg-canvas hover:border-line-strong'
                             }`}
                           >
-                            <div className="text-[12px] font-mono font-semibold text-[#EDEDED]">{opt.label}</div>
-                            <div className="text-[10px] text-[#8B8B8E] mt-0.5 leading-snug">{opt.desc}</div>
+                            <div className="text-[12px] font-semibold text-fg">{opt.label}</div>
+                            <div className="text-[10px] text-fg-secondary mt-0.5 leading-snug">{opt.desc}</div>
                           </button>
                         ))}
                       </div>
@@ -506,7 +506,7 @@ export default function SettingsView() {
 
                   {/* Reading Depth Dial Default */}
                   <div className="space-y-1.5 pt-1">
-                    <label className="text-[11px] font-mono uppercase tracking-wider text-[#8B8B8E]">
+                    <label className="text-[11px] uppercase tracking-[0.06em] text-fg-secondary">
                       Default Reading Depth
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -523,12 +523,12 @@ export default function SettingsView() {
                           onClick={() => onUpdateSettings({ defaultDepth: opt.id })}
                           className={`p-2.5 rounded-[6px] border text-left transition-colors cursor-pointer ${
                             (settings.defaultDepth || 'graduate') === opt.id
-                              ? 'border-[var(--aria-accent)] bg-[#18181E]'
-                              : 'border-white/[0.07] bg-[#09090B] hover:border-white/[0.14]'
+                              ? 'border-accent bg-elevated'
+                              : 'border-line bg-canvas hover:border-line-strong'
                           }`}
                         >
-                          <div className="text-[12px] font-mono font-semibold text-[var(--aria-accent)]">{opt.label}</div>
-                          <div className="text-[10px] text-[#8B8B8E] mt-0.5 leading-snug">{opt.desc}</div>
+                          <div className="text-[12px] font-semibold text-accent">{opt.label}</div>
+                          <div className="text-[10px] text-fg-secondary mt-0.5 leading-snug">{opt.desc}</div>
                         </button>
                       ))}
                     </div>
@@ -536,10 +536,10 @@ export default function SettingsView() {
                 </section>
 
                 {/* Discipline Selector */}
-                <section className="p-5 bg-[#111115] border border-white/[0.07] rounded-[8px] space-y-3.5">
-                  <div className="pb-3 border-b border-white/[0.05]">
-                    <h2 className="text-[15px] font-semibold text-[#EDEDED]">Default Research Discipline</h2>
-                    <p className="text-[12px] text-[#8B8B8E] mt-0.5">
+                <section className="p-5 bg-surface border border-line rounded-[8px] space-y-3.5">
+                  <div className="pb-3 border-b border-line">
+                    <h2 className="text-[15px] font-semibold text-fg">Default Research Discipline</h2>
+                    <p className="text-[12px] text-fg-secondary mt-0.5">
                       Scopes arXiv categories, OpenAlex taxonomy, and synthesis terminology. Overridable per question.
                     </p>
                   </div>
@@ -551,17 +551,17 @@ export default function SettingsView() {
                           key={dom.id}
                           type="button"
                           onClick={() => onUpdateSettings({ defaultDomain: dom.id })}
-                          className={`p-3 rounded-[6px] text-left border transition-colors transition-transform cursor-pointer ${
+                          className={`p-3 rounded-[6px] text-left border transition-ui cursor-pointer ${
                             isSelected
-                              ? 'border-[var(--aria-accent)] bg-[#18181E]'
-                              : 'border-white/[0.07] bg-[#09090B] hover:border-white/[0.14]'
+                              ? 'border-accent bg-elevated'
+                              : 'border-line bg-canvas hover:border-line-strong'
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-[12px] font-medium text-[#EDEDED]">{dom.label}</span>
-                            {isSelected && <Check size={12} className="text-[var(--aria-accent)]" />}
+                            <span className="text-[12px] font-medium text-fg">{dom.label}</span>
+                            {isSelected && <Check size={12} className="text-accent" />}
                           </div>
-                          <p className="text-[10px] text-[#8B8B8E] line-clamp-2 leading-snug">{dom.desc}</p>
+                          <p className="text-[10px] text-fg-secondary line-clamp-2 leading-snug">{dom.desc}</p>
                         </button>
                       );
                     })}
@@ -574,17 +574,17 @@ export default function SettingsView() {
                 SECTION 2: READING & EXPERIENCE
                ========================================================= */}
             {activeSection === 'reading' && (
-              <section className="p-5 bg-[#111115] border border-white/[0.07] rounded-[8px] space-y-5">
-                <div className="pb-3 border-b border-white/[0.05]">
-                  <h2 className="text-[15px] font-semibold text-[#EDEDED]">Theme, Surface &amp; Reading Typography</h2>
-                  <p className="text-[12px] text-[#8B8B8E] mt-0.5">
+              <section className="p-5 bg-surface border border-line rounded-[8px] space-y-5">
+                <div className="pb-3 border-b border-line">
+                  <h2 className="text-[15px] font-semibold text-fg">Theme, Surface &amp; Reading Typography</h2>
+                  <p className="text-[12px] text-fg-secondary mt-0.5">
                     Personalize accent palettes, reading measure font, scale, and sensory feedback.
                   </p>
                 </div>
 
                 {/* 4 Theme Presets */}
                 <div className="space-y-2">
-                  <label className="text-[11px] font-mono uppercase tracking-wider text-[#8B8B8E]">Theme Palette</label>
+                  <label className="text-[11px] uppercase tracking-[0.06em] text-fg-secondary">Theme Palette</label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {THEME_PRESETS.map((preset) => {
                       const active = settings.themePreset === preset.id;
@@ -593,10 +593,10 @@ export default function SettingsView() {
                           key={preset.id}
                           type="button"
                           onClick={() => onUpdateSettings({ themePreset: preset.id })}
-                          className={`p-3.5 rounded-[7px] text-left border transition-colors transition-transform cursor-pointer ${
+                          className={`p-3.5 rounded-[7px] text-left border transition-ui cursor-pointer ${
                             active
-                              ? 'border-[var(--aria-accent)] bg-[#18181E]'
-                              : 'border-white/[0.07] bg-[#09090B] hover:border-white/[0.14]'
+                              ? 'border-accent bg-elevated'
+                              : 'border-line bg-canvas hover:border-line-strong'
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1">
@@ -605,11 +605,11 @@ export default function SettingsView() {
                                 className="w-2.5 h-2.5 rounded-full shrink-0"
                                 style={{ backgroundColor: preset.accent }}
                               />
-                              <span className="text-[12.5px] font-semibold text-[#EDEDED]">{preset.label}</span>
+                              <span className="text-[12.5px] font-semibold text-fg">{preset.label}</span>
                             </div>
-                            {active && <Check size={13} className="text-[var(--aria-accent)]" />}
+                            {active && <Check size={13} className="text-accent" />}
                           </div>
-                          <p className="text-[11px] text-[#8B8B8E]">{preset.desc}</p>
+                          <p className="text-[11px] text-fg-secondary">{preset.desc}</p>
                         </button>
                       );
                     })}
@@ -619,7 +619,7 @@ export default function SettingsView() {
                 {/* Surface Mode + Reading Typography + Scale */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-mono uppercase tracking-wider text-[#8B8B8E]">
+                    <label className="text-[11px] uppercase tracking-[0.06em] text-fg-secondary">
                       Surface Mode
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -628,10 +628,10 @@ export default function SettingsView() {
                           key={mode}
                           type="button"
                           onClick={() => onUpdateSettings({ surfaceMode: mode })}
-                          className={`py-2 px-2 rounded-[6px] border text-[11px] font-mono capitalize cursor-pointer transition-colors transition-transform ${
+                          className={`py-2 px-2 rounded-[6px] border text-[11px] capitalize cursor-pointer transition-ui ${
                             settings.surfaceMode === mode
-                              ? 'border-[var(--aria-accent)] bg-[#18181E] text-[var(--aria-accent)] font-semibold'
-                              : 'border-white/[0.07] bg-[#09090B] text-[#8B8B8E]'
+                              ? 'border-accent bg-elevated text-accent font-semibold'
+                              : 'border-line bg-canvas text-fg-secondary'
                           }`}
                         >
                           {mode}
@@ -641,7 +641,7 @@ export default function SettingsView() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-mono uppercase tracking-wider text-[#8B8B8E]">
+                    <label className="text-[11px] uppercase tracking-[0.06em] text-fg-secondary">
                       Typography
                     </label>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -655,10 +655,10 @@ export default function SettingsView() {
                           key={tp.id}
                           type="button"
                           onClick={() => onUpdateSettings({ readingTypography: tp.id })}
-                          className={`py-2 px-2 rounded-[6px] border text-[11px] font-mono cursor-pointer transition-colors transition-transform ${
+                          className={`py-2 px-2 rounded-[6px] border text-[11px] cursor-pointer transition-ui ${
                             settings.readingTypography === tp.id
-                              ? 'border-[var(--aria-accent)] bg-[#18181E] text-[var(--aria-accent)] font-semibold'
-                              : 'border-white/[0.07] bg-[#09090B] text-[#8B8B8E]'
+                              ? 'border-accent bg-elevated text-accent font-semibold'
+                              : 'border-line bg-canvas text-fg-secondary'
                           }`}
                         >
                           {tp.label}
@@ -668,7 +668,7 @@ export default function SettingsView() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-mono uppercase tracking-wider text-[#8B8B8E]">
+                    <label className="text-[11px] uppercase tracking-[0.06em] text-fg-secondary">
                       Font Scale
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -683,10 +683,10 @@ export default function SettingsView() {
                           key={sc.id}
                           type="button"
                           onClick={() => onUpdateSettings({ fontScale: sc.id })}
-                          className={`py-2 px-1.5 rounded-[6px] border text-[11px] font-mono cursor-pointer transition-colors transition-transform ${
+                          className={`py-2 px-1.5 rounded-[6px] border text-[11px] cursor-pointer transition-ui ${
                             settings.fontScale === sc.id
-                              ? 'border-[var(--aria-accent)] bg-[#18181E] text-[var(--aria-accent)] font-semibold'
-                              : 'border-white/[0.07] bg-[#09090B] text-[#8B8B8E]'
+                              ? 'border-accent bg-elevated text-accent font-semibold'
+                              : 'border-line bg-canvas text-fg-secondary'
                           }`}
                         >
                           {sc.label}
@@ -730,17 +730,17 @@ export default function SettingsView() {
                 SECTION 3: EXPORT & NATIVE FILES
                ========================================================= */}
             {activeSection === 'export' && (
-              <section className="p-5 bg-[#111115] border border-white/[0.07] rounded-[8px] space-y-5">
-                <div className="pb-3 border-b border-white/[0.05]">
-                  <h2 className="text-[15px] font-semibold text-[#EDEDED]">Publication PDF &amp; Academic Files</h2>
-                  <p className="text-[12px] text-[#8B8B8E] mt-0.5">
+              <section className="p-5 bg-surface border border-line rounded-[8px] space-y-5">
+                <div className="pb-3 border-b border-line">
+                  <h2 className="text-[15px] font-semibold text-fg">Publication PDF &amp; Academic Files</h2>
+                  <p className="text-[12px] text-fg-secondary mt-0.5">
                     Configure `.pdf` layout templates, verification ledger appendix inclusion, and native file saver behavior.
                   </p>
                 </div>
 
                 {/* PDF Layout Style */}
                 <div className="space-y-2">
-                  <label className="text-[11px] font-mono uppercase tracking-wider text-[#8B8B8E]">
+                  <label className="text-[11px] uppercase tracking-[0.06em] text-fg-secondary">
                     PDF Layout Style
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -762,19 +762,19 @@ export default function SettingsView() {
                         key={layout.id}
                         type="button"
                         onClick={() => onUpdateSettings({ pdfLayoutStyle: layout.id })}
-                        className={`p-4 rounded-[8px] text-left border transition-colors transition-transform cursor-pointer ${
+                        className={`p-4 rounded-[8px] text-left border transition-ui cursor-pointer ${
                           settings.pdfLayoutStyle === layout.id
-                            ? 'border-[var(--aria-accent)] bg-[#18181E]'
-                            : 'border-white/[0.07] bg-[#09090B] hover:border-white/[0.14]'
+                            ? 'border-accent bg-elevated'
+                            : 'border-line bg-canvas hover:border-line-strong'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[13px] font-semibold text-[#EDEDED]">{layout.label}</span>
+                          <span className="text-[13px] font-semibold text-fg">{layout.label}</span>
                           {settings.pdfLayoutStyle === layout.id && (
-                            <Check size={14} className="text-[var(--aria-accent)]" />
+                            <Check size={14} className="text-accent" />
                           )}
                         </div>
-                        <p className="text-[11px] text-[#8B8B8E] leading-relaxed">{layout.desc}</p>
+                        <p className="text-[11px] text-fg-secondary leading-relaxed">{layout.desc}</p>
                       </button>
                     ))}
                   </div>
@@ -797,12 +797,12 @@ export default function SettingsView() {
                 </div>
 
                 {/* Cross-Platform Native Save Location Card */}
-                <div className="p-4 rounded-[7px] bg-[#09090B] border border-white/[0.07] space-y-2 text-[11.5px] font-mono">
-                  <div className="flex items-center gap-2 text-[#EDEDED] font-semibold">
-                    {isCapacitorRuntime ? <Smartphone size={14} className="text-[var(--aria-accent)]" /> : <Monitor size={14} className="text-[var(--aria-accent)]" />}
+                <div className="p-4 rounded-[7px] bg-canvas border border-line space-y-2 text-[11.5px]">
+                  <div className="flex items-center gap-2 text-fg font-semibold">
+                    {isCapacitorRuntime ? <Smartphone size={14} className="text-accent" /> : <Monitor size={14} className="text-accent" />}
                     <span>Active Export Target ({isCapacitorRuntime ? 'Android Native' : isTauriRuntime ? 'Windows Desktop' : 'Web Browser'})</span>
                   </div>
-                  <p className="text-[#8B8B8E] text-[11px] leading-relaxed font-sans">
+                  <p className="text-fg-secondary text-[11px] leading-relaxed font-sans">
                     {isCapacitorRuntime
                       ? 'Files (.pdf, .tex, .ris, .bib, .md) are saved directly via MediaStore into Downloads/ARIA/.'
                       : isTauriRuntime
@@ -819,11 +819,11 @@ export default function SettingsView() {
             {activeSection === 'account' && (
               <>
                 {/* Authenticated Researcher Account */}
-                <section className="p-5 bg-[#111115] border border-white/[0.07] rounded-[8px] space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.05]">
+                <section className="p-5 bg-surface border border-line rounded-[8px] space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-line">
                     <div>
-                      <h2 className="text-[15px] font-semibold text-[#EDEDED]">Researcher Account &amp; Cloud Sync</h2>
-                      <p className="text-[12px] text-[#8B8B8E] mt-0.5">
+                      <h2 className="text-[15px] font-semibold text-fg">Researcher Account &amp; Cloud Sync</h2>
+                      <p className="text-[12px] text-fg-secondary mt-0.5">
                         Authenticated Supabase workspace synced across Web, Windows, and Android.
                       </p>
                     </div>
@@ -840,25 +840,25 @@ export default function SettingsView() {
                   </div>
 
                   {user && (
-                    <div className="p-3.5 bg-[#09090B] border border-white/[0.07] rounded-[6px] font-mono text-[11px] space-y-2">
+                    <div className="p-3.5 bg-canvas border border-line rounded-[6px] text-[11px] space-y-2">
                       <div className="flex justify-between items-center">
-                        <span className="text-[#8B8B8E]">Researcher</span>
-                        <span className="text-[#EDEDED] font-medium">{user.name}</span>
+                        <span className="text-fg-secondary">Researcher</span>
+                        <span className="text-fg font-medium">{user.name}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-[#8B8B8E]">Identity</span>
-                        <span className="text-[#EDEDED]">{user.email || `@${user.username}`}</span>
+                        <span className="text-fg-secondary">Identity</span>
+                        <span className="text-fg">{user.email || `@${user.username}`}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-[#8B8B8E]">Provider</span>
-                        <span className="text-[var(--aria-accent)] uppercase">{user.provider}</span>
+                        <span className="text-fg-secondary">Provider</span>
+                        <span className="text-accent uppercase">{user.provider}</span>
                       </div>
                     </div>
                   )}
 
                   {/* Data Controls */}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <span className="text-[11px] font-mono text-[#8B8B8E] tabular-nums">
+                    <span className="text-[11px] text-fg-secondary tabular-nums">
                       {historyCount} local threads stored cleanly on device
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
@@ -892,14 +892,14 @@ export default function SettingsView() {
                 </section>
 
                 {/* BYOK Multi-Key Pool */}
-                <section className="p-5 bg-[#111115] border border-white/[0.07] rounded-[8px] space-y-4">
-                  <div className="pb-3 border-b border-white/[0.05] flex items-center justify-between">
+                <section className="p-5 bg-surface border border-line rounded-[8px] space-y-4">
+                  <div className="pb-3 border-b border-line flex items-center justify-between">
                     <div>
                       <div className="flex items-center gap-2">
-                        <Key size={15} className="text-[var(--aria-accent)]" />
-                        <h2 className="text-[15px] font-semibold text-[#EDEDED]">BYOK Groq Key Failover Pool</h2>
+                        <Key size={15} className="text-accent" />
+                        <h2 className="text-[15px] font-semibold text-fg">BYOK Groq Key Failover Pool</h2>
                       </div>
-                      <p className="text-[12px] text-[#8B8B8E] mt-0.5">
+                      <p className="text-[12px] text-fg-secondary mt-0.5">
                         Optional personal Groq keys for automatic failover during peak traffic.
                       </p>
                     </div>
@@ -907,28 +907,28 @@ export default function SettingsView() {
                       href="https://console.groq.com/keys"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] font-mono text-[var(--aria-accent)] hover:underline flex items-center gap-1 shrink-0"
+                      className="text-[11px] text-accent hover:underline flex items-center gap-1 shrink-0"
                     >
                       <span>Get Key</span>
                       <ExternalLink size={11} />
                     </a>
                   </div>
 
-                  <form onSubmit={handleAddKeySubmit} className="space-y-2 p-3 bg-[#09090B] border border-white/[0.07] rounded-[6px]">
+                  <form onSubmit={handleAddKeySubmit} className="space-y-2 p-3 bg-canvas border border-line rounded-[6px]">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <input
                         type="password"
                         value={newKey}
                         onChange={(e) => setNewKey(e.target.value)}
                         placeholder="Groq API Key (gsk_...)"
-                        className="sm:col-span-2 px-3 py-1.5 bg-[#111115] border border-white/[0.07] focus:border-[var(--aria-accent)] focus:outline-none rounded-[5px] text-[12px] font-mono text-[#EDEDED] placeholder-[#71717A]"
+                        className="sm:col-span-2 px-3 py-1.5 bg-surface border border-line focus:border-accent focus:outline-none rounded-[5px] text-[12px] text-fg placeholder-fg-muted"
                       />
                       <input
                         type="text"
                         value={newKeyLabel}
                         onChange={(e) => setNewKeyLabel(e.target.value)}
                         placeholder="Label"
-                        className="px-3 py-1.5 bg-[#111115] border border-white/[0.07] focus:border-[var(--aria-accent)] focus:outline-none rounded-[5px] text-[12px] text-[#EDEDED] placeholder-[#71717A]"
+                        className="px-3 py-1.5 bg-surface border border-line focus:border-accent focus:outline-none rounded-[5px] text-[12px] text-fg placeholder-fg-muted"
                       />
                     </div>
                     <div className="flex justify-end">
@@ -948,32 +948,32 @@ export default function SettingsView() {
                         return (
                           <div
                             key={k.id}
-                            className="p-3 bg-[#09090B] border border-white/[0.07] rounded-[6px] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                            className="p-3 bg-canvas border border-line rounded-[6px] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                           >
                             <div className="min-w-0 flex-1 space-y-1">
                               <div className="flex items-center gap-2">
-                                <span className="text-[12.5px] font-medium text-[#EDEDED] truncate">{k.label}</span>
-                                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#18181E] border border-white/[0.07] text-[#8B8B8E]">
+                                <span className="text-[12.5px] font-medium text-fg truncate">{k.label}</span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-elevated border border-line text-fg-secondary">
                                   {masked}
                                 </span>
                                 {k.status === 'active' && (
-                                  <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
+                                  <span className="text-[10px] text-emerald-400 flex items-center gap-1">
                                     <CheckCircle2 size={11} /> Active
                                   </span>
                                 )}
                                 {k.status === 'rate_limited' && (
-                                  <span className="text-[10px] font-mono text-amber-400 flex items-center gap-1">
+                                  <span className="text-[10px] text-amber-400 flex items-center gap-1">
                                     <AlertTriangle size={11} /> Limited
                                   </span>
                                 )}
                                 {k.status === 'invalid' && (
-                                  <span className="text-[10px] font-mono text-rose-400 flex items-center gap-1">
+                                  <span className="text-[10px] text-rose-400 flex items-center gap-1">
                                     <XCircle size={11} /> Invalid
                                   </span>
                                 )}
                               </div>
                               {testResult && (
-                                <p className={`text-[10.5px] font-mono ${testResult.ok ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                <p className={`text-[10.5px] ${testResult.ok ? 'text-emerald-400' : 'text-rose-400'}`}>
                                   {testResult.msg}
                                 </p>
                               )}
@@ -983,9 +983,9 @@ export default function SettingsView() {
                                 type="button"
                                 onClick={() => handleTestKey(k.id, k.key)}
                                 disabled={isTesting}
-                                className="p-1.5 text-[#8B8B8E] hover:text-[#EDEDED] rounded hover:bg-[#18181E] text-[11px] font-mono flex items-center gap-1 cursor-pointer"
+                                className="p-1.5 text-fg-secondary hover:text-fg rounded hover:bg-elevated text-[11px] flex items-center gap-1 cursor-pointer"
                               >
-                                <RefreshCw size={12} className={isTesting ? 'animate-spin text-[var(--aria-accent)]' : ''} />
+                                <RefreshCw size={12} className={isTesting ? 'animate-spin text-accent' : ''} />
                                 <span>Test</span>
                               </button>
                               <button
@@ -994,11 +994,11 @@ export default function SettingsView() {
                                 aria-checked={k.enabled}
                                 onClick={() => toggleApiKey(k.id)}
                                 className={`w-8 h-4.5 p-0.5 rounded-[4px] transition-colors cursor-pointer ${
-                                  k.enabled ? 'bg-[var(--aria-accent)]' : 'bg-[#18181E] border border-white/[0.1]'
+                                  k.enabled ? 'bg-accent' : 'bg-elevated border border-line-strong'
                                 }`}
                               >
                                 <span
-                                  className={`block w-3.5 h-3.5 bg-white rounded-[2px] transition-transform ${
+                                  className={`block w-3.5 h-3.5 bg-white shadow-sm rounded-[2px] transition-transform duration-200 ease-out ${
                                     k.enabled ? 'translate-x-3.5' : 'translate-x-0'
                                   }`}
                                 />
@@ -1006,7 +1006,7 @@ export default function SettingsView() {
                               <button
                                 type="button"
                                 onClick={() => removeApiKey(k.id)}
-                                className="p-1.5 text-[#71717A] hover:text-rose-400 rounded hover:bg-rose-500/10 cursor-pointer"
+                                className="p-1.5 text-fg-muted hover:text-rose-400 rounded hover:bg-rose-500/10 cursor-pointer"
                                 title="Remove key"
                               >
                                 <Trash2 size={13} />
@@ -1020,52 +1020,52 @@ export default function SettingsView() {
                 </section>
 
                 {/* Live System Health & Diagnostics */}
-                <section className="p-5 bg-[#111115] border border-white/[0.07] rounded-[8px] space-y-3.5">
-                  <div className="flex items-center justify-between pb-3 border-b border-white/[0.05]">
-                    <h2 className="text-[15px] font-semibold text-[#EDEDED]">Live System Diagnostics</h2>
+                <section className="p-5 bg-surface border border-line rounded-[8px] space-y-3.5">
+                  <div className="flex items-center justify-between pb-3 border-b border-line">
+                    <h2 className="text-[15px] font-semibold text-fg">Live System Diagnostics</h2>
                     <button
                       type="button"
                       onClick={pingHealth}
-                      className="text-[11px] font-mono text-[#8B8B8E] hover:text-[#EDEDED] flex items-center gap-1 cursor-pointer"
+                      className="text-[11px] text-fg-secondary hover:text-fg flex items-center gap-1 cursor-pointer"
                     >
                       <RefreshCw size={11} className={apiStatus === 'checking' ? 'animate-spin' : ''} />
                       <span>Ping</span>
                     </button>
                   </div>
 
-                  <div className="p-3.5 bg-[#09090B] border border-white/[0.07] rounded-[6px] font-mono text-[11px] space-y-2">
+                  <div className="p-3.5 bg-canvas border border-line rounded-[6px] text-[11px] space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="text-[#8B8B8E]">Connection Status</span>
+                      <span className="text-fg-secondary">Connection Status</span>
                       <span
                         className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
                           apiStatus === 'online'
                             ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'
                             : apiStatus === 'checking'
-                            ? 'text-[#8B8B8E] border-white/[0.1] bg-[#18181E]'
+                            ? 'text-fg-secondary border-line-strong bg-elevated'
                             : 'text-rose-400 border-rose-500/30 bg-rose-500/10'
                         }`}
                       >
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
-                            apiStatus === 'online' ? 'bg-emerald-400' : apiStatus === 'checking' ? 'bg-[#8B8B8E] animate-pulse' : 'bg-rose-400'
+                            apiStatus === 'online' ? 'bg-emerald-400' : apiStatus === 'checking' ? 'bg-fg-secondary animate-pulse' : 'bg-rose-400'
                           }`}
                         />
                         {apiStatus === 'online' ? 'Connected' : apiStatus === 'checking' ? 'Checking...' : 'Offline'}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-[#8B8B8E]">Active API Host</span>
-                      <span className="text-[#EDEDED] truncate max-w-[60%]">{API_BASE_URL}</span>
+                      <span className="text-fg-secondary">Active API Host</span>
+                      <span className="text-fg truncate max-w-[60%]">{API_BASE_URL}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-[#8B8B8E]">Health Latency</span>
-                      <span className="text-[var(--aria-accent)] tabular-nums">
+                      <span className="text-fg-secondary">Health Latency</span>
+                      <span className="text-accent tabular-nums">
                         {apiLatencyMs !== null ? `${apiLatencyMs} ms` : '—'}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center pt-1 border-t border-white/[0.04]">
-                      <span className="text-[#8B8B8E]">App Build</span>
-                      <span className="text-[#EDEDED] tabular-nums">
+                    <div className="flex justify-between items-center pt-1 border-t border-line">
+                      <span className="text-fg-secondary">App Build</span>
+                      <span className="text-fg tabular-nums">
                         ARIA v2.0.0 · {typeof __BUILD_HASH__ !== 'undefined' ? __BUILD_HASH__ : 'dev'} ({typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : 'latest'})
                       </span>
                     </div>
@@ -1080,7 +1080,7 @@ export default function SettingsView() {
                         <AlertTriangle size={15} className="text-red-400" />
                         <h2 className="text-[15px] font-semibold text-red-300">Danger Zone</h2>
                       </div>
-                      <p className="text-[12px] text-[#A1A1AA] mt-0.5">
+                      <p className="text-[12px] text-fg-secondary mt-0.5">
                         Permanently delete your ARIA account, Supabase Auth identity, saved threads, collections, and API keys. This action cannot be undone.
                       </p>
                     </div>
@@ -1115,25 +1115,25 @@ export default function SettingsView() {
           onClick={() => !isDeletingAccount && setIsDeleteModalOpen(false)}
         >
           <div
-            className="w-full max-w-md p-6 bg-[#0E0E12] border border-red-500/35 rounded-[10px] shadow-2xl space-y-4"
+            className="w-full max-w-md p-6 bg-surface border border-red-500/35 rounded-[10px] shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-white/[0.08]">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-line">
               <div className="flex items-center gap-2 text-red-400">
                 <AlertTriangle size={16} />
-                <h3 className="text-[15px] font-semibold text-[#EDEDED]">Delete Account Permanently</h3>
+                <h3 className="text-[15px] font-semibold text-fg">Delete Account Permanently</h3>
               </div>
               <button
                 type="button"
                 onClick={() => !isDeletingAccount && setIsDeleteModalOpen(false)}
-                className="p-1 text-[#8B8B8E] hover:text-[#EDEDED] rounded hover:bg-[#18181E] cursor-pointer"
+                className="p-1 text-fg-secondary hover:text-fg rounded hover:bg-elevated cursor-pointer"
                 aria-label="Close modal"
               >
                 <X size={15} />
               </button>
             </div>
 
-            <p className="text-[12.5px] text-[#A1A1AA] leading-relaxed">
+            <p className="text-[12.5px] text-fg-secondary leading-relaxed">
               This will immediately and permanently remove your profile, query history logs, saved collections, OKF documents, stored API keys, local device data, and Supabase Auth identity.
             </p>
 
@@ -1173,11 +1173,11 @@ export default function SettingsView() {
             >
               {user?.provider === 'email' ? (
                 <div className="space-y-1">
-                  <label className="text-[11px] font-mono text-[#8B8B8E] uppercase tracking-wider">
+                  <label className="text-[11px] text-fg-secondary uppercase tracking-[0.06em]">
                     Current Password Required
                   </label>
                   <div className="relative">
-                    <Lock size={14} className="absolute left-3 top-3 text-[#71717A]" />
+                    <Lock size={14} className="absolute left-3 top-3 text-fg-muted" />
                     <input
                       type="password"
                       value={deletePassword}
@@ -1185,13 +1185,13 @@ export default function SettingsView() {
                       placeholder="Enter your current password"
                       disabled={isDeletingAccount}
                       autoComplete="current-password"
-                      className="w-full bg-[#111115] pl-9 pr-3 py-2 text-[13px] text-[#EDEDED] placeholder-[#71717A] border border-white/[0.1] focus:border-red-500/60 focus:outline-none rounded-[6px] font-mono"
+                      className="w-full bg-surface pl-9 pr-3 py-2 text-[13px] text-fg placeholder-fg-muted border border-line-strong focus:border-red-500/60 focus:outline-none rounded-[6px]"
                       aria-label="Current password"
                     />
                   </div>
                 </div>
               ) : (
-                <div className="p-3 rounded-[6px] bg-[#111115] border border-white/[0.08] space-y-2.5">
+                <div className="p-3 rounded-[6px] bg-surface border border-line space-y-2.5">
                   {isOAuthSessionFresh ? (
                     <div className="flex items-center gap-2 text-[12px] text-emerald-400">
                       <CheckCircle2 size={14} className="shrink-0" />
@@ -1214,7 +1214,7 @@ export default function SettingsView() {
                             setIsReauthingGitHub(false);
                           }
                         }}
-                        className="w-full py-2 px-3 rounded-[6px] bg-[#18181E] hover:bg-[#22222A] border border-white/[0.14] text-[12px] font-medium text-[#EDEDED] flex items-center justify-center gap-2 cursor-pointer"
+                        className="w-full py-2 px-3 rounded-[6px] bg-elevated hover:bg-elevated border border-line-strong text-[12px] font-medium text-fg flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <Github size={13} />
                         <span>{isReauthingGitHub ? 'Redirecting to GitHub...' : 'Re-authenticate with GitHub'}</span>
@@ -1225,7 +1225,7 @@ export default function SettingsView() {
               )}
 
               <div className="space-y-1">
-                <label className="text-[11px] font-mono text-[#8B8B8E] uppercase tracking-wider">
+                <label className="text-[11px] text-fg-secondary uppercase tracking-[0.06em]">
                   Type <span className="text-red-400 font-semibold">DELETE</span> to confirm
                 </label>
                 <input
@@ -1234,7 +1234,7 @@ export default function SettingsView() {
                   onChange={(e) => setConfirmDeleteText(e.target.value)}
                   placeholder="DELETE"
                   disabled={isDeletingAccount}
-                  className="w-full bg-[#111115] px-3 py-2 text-[13px] text-[#EDEDED] placeholder-[#52525B] border border-white/[0.1] focus:border-red-500/60 focus:outline-none rounded-[6px] font-mono"
+                  className="w-full bg-surface px-3 py-2 text-[13px] text-fg placeholder-fg-muted border border-line-strong focus:border-red-500/60 focus:outline-none rounded-[6px]"
                   aria-label="Type DELETE to confirm"
                 />
               </div>
@@ -1244,7 +1244,7 @@ export default function SettingsView() {
                   type="button"
                   onClick={() => setIsDeleteModalOpen(false)}
                   disabled={isDeletingAccount}
-                  className="px-3.5 py-2 rounded-[6px] bg-[#18181E] hover:bg-[#22222A] text-[12px] text-[#EDEDED] cursor-pointer"
+                  className="px-3.5 py-2 rounded-[6px] bg-elevated hover:bg-elevated text-[12px] text-fg cursor-pointer"
                 >
                   Cancel
                 </button>

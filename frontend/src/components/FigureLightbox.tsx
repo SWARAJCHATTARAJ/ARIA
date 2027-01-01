@@ -104,11 +104,11 @@ export default function FigureLightbox({
     >
       {/* Top Optical Control Bar */}
       <div
-        className="flex items-center justify-between gap-2 px-3 py-2 rounded-[8px] bg-[#0B0F1A]/90 border border-white/[0.1] text-[#EDEDED] shrink-0"
+        className="flex items-center justify-between gap-2 px-3 py-2 rounded-[8px] bg-surface/90 border border-line-strong text-fg shrink-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[10.5px] font-mono px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/[0.1] text-[var(--aria-accent)] tabular-nums shrink-0">
+          <span className="text-[10.5px] px-1.5 py-0.5 rounded bg-fg/[0.06] border border-line-strong text-accent tabular-nums shrink-0">
             PLATE {activeIdx + 1}/{figures.length}
           </span>
           <h3 className="text-[12.5px] font-semibold truncate">{fig.title}</h3>
@@ -119,20 +119,20 @@ export default function FigureLightbox({
             type="button"
             onClick={() => setZoom((z) => Math.max(1, +(z - 0.5).toFixed(2)))}
             disabled={zoom <= 1}
-            className="p-1.5 rounded-[5px] hover:bg-white/[0.08] disabled:opacity-40 cursor-pointer transition-colors"
+            className="p-1.5 rounded-[5px] hover:bg-fg/[0.08] disabled:opacity-40 cursor-pointer transition-colors"
             title="Zoom out (-)"
             aria-label="Zoom out"
           >
             <ZoomOut size={14} />
           </button>
-          <span className="text-[11px] font-mono px-1.5 tabular-nums text-slate-300">
+          <span className="text-[11px] px-1.5 tabular-nums text-slate-300">
             {zoom.toFixed(1)}×
           </span>
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(4, +(z + 0.5).toFixed(2)))}
             disabled={zoom >= 4}
-            className="p-1.5 rounded-[5px] hover:bg-white/[0.08] disabled:opacity-40 cursor-pointer transition-colors"
+            className="p-1.5 rounded-[5px] hover:bg-fg/[0.08] disabled:opacity-40 cursor-pointer transition-colors"
             title="Zoom in (+)"
             aria-label="Zoom in"
           >
@@ -144,17 +144,17 @@ export default function FigureLightbox({
               panRef.current = { x: 0, y: 0 };
               setZoom(1);
             }}
-            className="p-1.5 rounded-[5px] hover:bg-white/[0.08] cursor-pointer transition-colors"
+            className="p-1.5 rounded-[5px] hover:bg-fg/[0.08] cursor-pointer transition-colors"
             title="Reset zoom"
             aria-label="Reset zoom"
           >
             <RotateCcw size={13} />
           </button>
-          <div className="w-px h-4 bg-white/[0.1] mx-1" />
+          <div className="w-px h-4 bg-fg/[0.1] mx-1" />
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-[5px] hover:bg-white/[0.1] text-slate-300 hover:text-white cursor-pointer transition-colors"
+            className="p-1.5 rounded-[5px] hover:bg-fg/[0.1] text-slate-300 hover:text-white cursor-pointer transition-colors"
             title="Close Lightbox (Esc)"
             aria-label="Close Lightbox"
           >
@@ -199,7 +199,7 @@ export default function FigureLightbox({
           src={fig.url}
           alt={fig.title}
           draggable={false}
-          className={`max-h-[70vh] max-w-full object-contain rounded-[6px] border border-white/[0.08] bg-white/95 dark:bg-[#0B0F1A] transition-transform duration-150 ease-out will-change-transform ${
+          className={`max-h-[70vh] max-w-full object-contain rounded-[6px] border border-line bg-white/95 dark:bg-surface transition-transform duration-150 ease-out will-change-transform ${
             zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
           }`}
           onClick={() => {
@@ -210,7 +210,7 @@ export default function FigureLightbox({
 
       {/* Analytical Caption + Metadata Footer */}
       <div
-        className="px-4 py-3 rounded-[8px] bg-[#0B0F1A]/92 border border-white/[0.1] text-[#EDEDED] space-y-2 shrink-0"
+        className="px-4 py-3 rounded-[8px] bg-surface/92 border border-line-strong text-fg space-y-2 shrink-0"
         onClick={(e) => e.stopPropagation()}
       >
         {fig.caption && (
@@ -218,7 +218,7 @@ export default function FigureLightbox({
             {fig.caption}
           </p>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-white/[0.08] text-[10.5px] font-mono text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-line text-[10.5px] text-slate-400">
           <div className="flex items-center gap-3 min-w-0">
             <span className="truncate">{fig.attribution || 'Wikimedia Commons'}</span>
             {safeRecordUrl && (
@@ -226,7 +226,7 @@ export default function FigureLightbox({
                 href={safeRecordUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[var(--aria-accent)] hover:underline inline-flex items-center gap-1 shrink-0"
+                className="text-accent hover:underline inline-flex items-center gap-1 shrink-0"
               >
                 <span>Source Record</span>
                 <ExternalLink size={10} />
@@ -244,8 +244,8 @@ export default function FigureLightbox({
                     onClick={() => setActiveIdx(i)}
                     className={`w-5 h-5 rounded text-[10px] tabular-nums cursor-pointer transition-colors ${
                       i === activeIdx
-                        ? 'bg-[var(--aria-accent)] text-[#09090B] font-semibold'
-                        : 'bg-white/[0.06] text-slate-300 hover:bg-white/[0.12]'
+                        ? 'bg-accent text-accent-fg font-semibold'
+                        : 'bg-fg/[0.06] text-slate-300 hover:bg-fg/[0.12]'
                     }`}
                   >
                     {i + 1}
@@ -256,7 +256,7 @@ export default function FigureLightbox({
             <button
               type="button"
               onClick={handleCopyFigureCitation}
-              className="px-2.5 py-1 rounded-[5px] border border-white/[0.12] bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-2.5 py-1 rounded-[5px] border border-line-strong bg-fg/[0.05] hover:bg-fg/[0.1] text-slate-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               {copiedCite ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
               <span>{copiedCite ? 'Copied Citation' : 'Copy Citation'}</span>

@@ -5,6 +5,7 @@ import { Browser } from '@capacitor/browser';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { API_BASE_URL } from '../services/config';
+import { clearActiveThread } from '../services/storage';
 
 export const isTauriRuntime =
   typeof window !== 'undefined' &&
@@ -611,6 +612,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
       setIsPasswordRecovery(false);
       clearLegacyGuestStorage();
+      clearActiveThread();
     }
   };
 

@@ -69,7 +69,7 @@ function renderHighlightedSnippet(snippet: string, quote?: string | null, pulseA
     return (
       <>
         {snippet.slice(0, cIdx)}
-        <mark className={pulseActive ? 'evidence-quote-pulse' : 'bg-[var(--aria-accent)]/15 text-inherit rounded px-0.5'}>
+        <mark className={pulseActive ? 'evidence-quote-pulse' : 'bg-accent/15 text-inherit rounded px-0.5'}>
           {snippet.slice(cIdx, endIdx)}
         </mark>
         {snippet.slice(endIdx)}
@@ -79,7 +79,7 @@ function renderHighlightedSnippet(snippet: string, quote?: string | null, pulseA
   return (
     <>
       {snippet.slice(0, idx)}
-      <mark className={pulseActive ? 'evidence-quote-pulse' : 'bg-[var(--aria-accent)]/15 text-inherit rounded px-0.5'}>
+      <mark className={pulseActive ? 'evidence-quote-pulse' : 'bg-accent/15 text-inherit rounded px-0.5'}>
         {snippet.slice(idx, idx + cleanQuote.length)}
       </mark>
       {snippet.slice(idx + cleanQuote.length)}
@@ -308,14 +308,14 @@ export default function SourcePanel({
   const claimsTotalCount = normalizedClaims.length;
 
   let claimVerificationText = '—';
-  let claimVerificationClass = 'text-[#71717A]';
+  let claimVerificationClass = 'text-fg-muted';
 
   if (isActualError) {
     claimVerificationText = 'Failed';
     claimVerificationClass = 'text-rose-400 font-semibold';
   } else if (isPendingStage) {
     claimVerificationText = 'Pending';
-    claimVerificationClass = 'text-[#8B8B8E]';
+    claimVerificationClass = 'text-fg-secondary';
   } else if (claimsTotalCount > 0 || (typeof rawConfidence === 'number' && rawConfidence > 0) || stage === 'complete' || citations.length > 0) {
     const isFullyAudited =
       verificationStatus === 'verified' ||
@@ -332,7 +332,7 @@ export default function SourcePanel({
   }
 
   let entailmentScoreText = '—';
-  let entailmentScoreClass = 'text-[#71717A]';
+  let entailmentScoreClass = 'text-fg-muted';
   let entailmentPctNumber: number | null = null;
 
   if (isActualError) {
@@ -340,7 +340,7 @@ export default function SourcePanel({
     entailmentScoreClass = 'text-rose-400 font-semibold';
   } else if (isPendingStage) {
     entailmentScoreText = 'Pending';
-    entailmentScoreClass = 'text-[#8B8B8E]';
+    entailmentScoreClass = 'text-fg-secondary';
   } else if (typeof rawConfidence === 'number' && rawConfidence > 0) {
     const pct = Math.round(rawConfidence * 100);
     entailmentPctNumber = pct;
@@ -372,17 +372,14 @@ export default function SourcePanel({
   const activeTabIdx = tabs.findIndex((t) => t.id === activeTab);
 
   return (
-    <div className="h-full flex flex-col bg-white dark:bg-[#111115] text-slate-900 dark:text-[#EDEDED] select-text overflow-hidden">
+    <div className="h-full flex flex-col bg-surface dark:bg-surface text-fg dark:text-fg select-text overflow-hidden">
       {/* Single-Row Aligned Header */}
-      <div className="px-3 py-2.5 border-b border-slate-200 dark:border-white/[0.07] flex items-center justify-between gap-1.5 shrink-0 bg-slate-50 dark:bg-[#0C0C0F] pt-[max(0.625rem,env(safe-area-inset-top,0px))]">
+      <div className="px-3 py-2.5 border-b border-line dark:border-line flex items-center justify-between gap-1.5 shrink-0 bg-canvas dark:bg-sidebar pt-[max(0.625rem,env(safe-area-inset-top,0px))]">
         <div className="flex items-center gap-1.5 min-w-0">
-          <BookOpen size={14} className="text-[var(--aria-accent)] shrink-0" />
-          <h2 className="text-[12px] font-semibold text-slate-900 dark:text-[#EDEDED] tracking-[-0.02em] font-mono whitespace-nowrap">
+          <BookOpen size={14} className="text-accent shrink-0" />
+          <h2 className="text-[12px] font-semibold text-fg dark:text-fg tracking-[-0.02em] whitespace-nowrap">
             Inspector
           </h2>
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#18181E] border border-slate-200 dark:border-white/[0.07] text-slate-600 dark:text-[#8B8B8E] tabular-nums whitespace-nowrap shrink-0">
-            {citations.length} {citations.length === 1 ? 'Source' : 'Sources'}
-          </span>
         </div>
 
         <div className="flex items-center gap-0.5 shrink-0 whitespace-nowrap">
@@ -392,7 +389,7 @@ export default function SourcePanel({
                 type="button"
                 onClick={() => void handleDownloadPackFile('bib')}
                 disabled={isExportingBib}
-                className="px-1.5 py-1 text-slate-600 hover:text-slate-900 dark:text-[#8B8B8E] dark:hover:text-[#EDEDED] rounded-[5px] hover:bg-slate-100 dark:hover:bg-[#18181E] active:scale-[0.96] transition-colors transition-transform text-[10px] font-mono inline-flex items-center gap-0.5 cursor-pointer"
+                className="px-1.5 py-1 text-fg-secondary hover:text-fg dark:text-fg-secondary dark:hover:text-fg rounded-[5px] hover:bg-elevated dark:hover:bg-elevated active:scale-[0.96] transition-ui text-[10.5px] inline-flex items-center gap-0.5 cursor-pointer"
                 title="Download BibTeX (.bib)"
               >
                 {copiedAllBib ? <Check size={11} className="text-emerald-400 morph-pop" /> : <Download size={11} />}
@@ -403,7 +400,7 @@ export default function SourcePanel({
                 type="button"
                 onClick={() => void handleDownloadPackFile('ris')}
                 disabled={isExportingRis}
-                className="px-1.5 py-1 text-slate-600 hover:text-slate-900 dark:text-[#8B8B8E] dark:hover:text-[#EDEDED] rounded-[5px] hover:bg-slate-100 dark:hover:bg-[#18181E] active:scale-[0.96] transition-colors transition-transform text-[10px] font-mono inline-flex items-center cursor-pointer"
+                className="px-1.5 py-1 text-fg-secondary hover:text-fg dark:text-fg-secondary dark:hover:text-fg rounded-[5px] hover:bg-elevated dark:hover:bg-elevated active:scale-[0.96] transition-ui text-[10.5px] inline-flex items-center cursor-pointer"
                 title="Export RIS (Zotero / Mendeley)"
               >
                 <span>.RIS</span>
@@ -413,7 +410,7 @@ export default function SourcePanel({
                 type="button"
                 onClick={() => void handleDownloadPackFile('tex')}
                 disabled={isExportingTex}
-                className="px-1.5 py-1 text-slate-600 hover:text-slate-900 dark:text-[#8B8B8E] dark:hover:text-[#EDEDED] rounded-[5px] hover:bg-slate-100 dark:hover:bg-[#18181E] active:scale-[0.96] transition-colors transition-transform text-[10px] font-mono inline-flex items-center gap-0.5 cursor-pointer"
+                className="px-1.5 py-1 text-fg-secondary hover:text-fg dark:text-fg-secondary dark:hover:text-fg rounded-[5px] hover:bg-elevated dark:hover:bg-elevated active:scale-[0.96] transition-ui text-[10.5px] inline-flex items-center gap-0.5 cursor-pointer"
                 title="Export Overleaf-ready LaTeX (.tex)"
               >
                 <FileCode2 size={11} />
@@ -424,10 +421,10 @@ export default function SourcePanel({
                 type="button"
                 onClick={handleExportPdf}
                 disabled={isExportingPdf}
-                className="px-1.5 py-1 text-slate-600 hover:text-[var(--aria-accent)] dark:text-[#8B8B8E] dark:hover:text-[var(--aria-accent)] rounded-[5px] hover:bg-slate-100 dark:hover:bg-[#18181E] active:scale-[0.96] transition-colors transition-transform text-[10px] font-mono inline-flex items-center gap-0.5 cursor-pointer disabled:opacity-50"
+                className="px-1.5 py-1 text-fg-secondary hover:text-accent dark:text-fg-secondary dark:hover:text-accent rounded-[5px] hover:bg-elevated dark:hover:bg-elevated active:scale-[0.96] transition-ui text-[10.5px] inline-flex items-center gap-0.5 cursor-pointer disabled:opacity-50"
                 title="Export PDF report"
               >
-                {isExportingPdf ? <Loader2 size={11} className="animate-spin text-[var(--aria-accent)]" /> : <FileText size={11} />}
+                {isExportingPdf ? <Loader2 size={11} className="animate-spin text-accent" /> : <FileText size={11} />}
                 <span>PDF</span>
               </button>
             </>
@@ -436,7 +433,7 @@ export default function SourcePanel({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-slate-600 hover:text-slate-900 dark:text-[#8B8B8E] dark:hover:text-[#EDEDED] rounded-[5px] hover:bg-slate-100 dark:hover:bg-[#18181E] active:scale-[0.96] transition-colors transition-transform cursor-pointer"
+            className="p-1 text-fg-secondary hover:text-fg dark:text-fg-secondary dark:hover:text-fg rounded-[5px] hover:bg-elevated dark:hover:bg-elevated active:scale-[0.96] transition-ui cursor-pointer"
             title="Close Inspector (Esc)"
             aria-label="Close Inspector"
           >
@@ -447,10 +444,10 @@ export default function SourcePanel({
 
       {/* 3-Tab Segmented Navigation with Sliding Indicator */}
       {(activeQuery || citations.length > 0) && (
-        <div className="px-3.5 py-2 border-b border-slate-200 dark:border-white/[0.07] bg-slate-50/60 dark:bg-[#0C0C0F] shrink-0">
-          <div className="relative grid grid-cols-3 p-0.5 rounded-[7px] bg-slate-200/70 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.07]">
+        <div className="px-3.5 py-2 border-b border-line dark:border-line bg-canvas/60 dark:bg-sidebar shrink-0">
+          <div className="relative grid grid-cols-3 p-0.5 rounded-[7px] bg-elevated/70 dark:bg-canvas border border-line dark:border-line">
             <div
-              className="inspector-tab-indicator absolute top-0.5 bottom-0.5 left-0.5 w-[calc((100%-4px)/3)] rounded-[5px] bg-white dark:bg-[#18181E] border border-slate-200/80 dark:border-white/[0.09] shadow-sm pointer-events-none"
+              className="inspector-tab-indicator absolute top-0.5 bottom-0.5 left-0.5 w-[calc((100%-4px)/3)] rounded-[5px] bg-surface dark:bg-elevated border border-line/80 dark:border-line shadow-sm pointer-events-none"
               style={{ transform: `translateX(${activeTabIdx * 100}%)` }}
               aria-hidden="true"
             />
@@ -461,10 +458,10 @@ export default function SourcePanel({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative z-10 py-1 px-2 text-[11px] font-mono font-medium rounded-[5px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`relative z-10 py-1 px-2 text-[11px] font-medium rounded-[5px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                     isActive
-                      ? 'text-slate-900 dark:text-[#EDEDED]'
-                      : 'text-slate-500 dark:text-[#71717A] hover:text-slate-800 dark:hover:text-[#A1A1AA]'
+                      ? 'text-fg dark:text-fg'
+                      : 'text-fg-muted dark:text-fg-muted hover:text-fg dark:hover:text-fg-secondary'
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -472,8 +469,8 @@ export default function SourcePanel({
                     <span
                       className={`text-[9.5px] px-1 rounded tabular-nums ${
                         isActive
-                          ? 'bg-[var(--aria-accent)]/15 text-[var(--aria-accent)]'
-                          : 'bg-black/5 dark:bg-white/[0.05] text-slate-500 dark:text-[#71717A]'
+                          ? 'bg-accent/15 text-accent'
+                          : 'bg-black/5 dark:bg-fg/[0.05] text-fg-muted dark:text-fg-muted'
                       }`}
                     >
                       {tab.count}
@@ -489,10 +486,10 @@ export default function SourcePanel({
       {/* Scrollable Tab Body */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4 hud-scroll pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
         {!activeQuery && citations.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center py-20 px-4 text-slate-500 dark:text-[#8B8B8E] space-y-2">
-            <ShieldCheck size={28} className="text-slate-400 dark:text-[#71717A] stroke-[1.5]" />
-            <p className="text-[13px] font-medium text-slate-900 dark:text-[#EDEDED]">Inspector Standby</p>
-            <p className="text-[11px] text-slate-500 dark:text-[#71717A] max-w-xs font-mono leading-relaxed">
+          <div className="h-full flex flex-col items-center justify-center text-center py-20 px-4 text-fg-muted dark:text-fg-secondary space-y-2">
+            <ShieldCheck size={28} className="text-fg-muted dark:text-fg-muted stroke-[1.5]" />
+            <p className="text-[13px] font-medium text-fg dark:text-fg">Inspector Standby</p>
+            <p className="text-[11px] text-fg-muted dark:text-fg-muted max-w-xs leading-relaxed">
               Submit any inquiry or click an inline citation [n] to inspect exact supporting proof sentences.
             </p>
           </div>
@@ -504,10 +501,10 @@ export default function SourcePanel({
                 {/* Quick Citation Style Switcher + Tier Filter */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-[#71717A]">
+                    <span className="text-[10px] uppercase tracking-[0.06em] text-fg-muted dark:text-fg-muted">
                       Copy Style
                     </span>
-                    <div className="flex items-center gap-1 text-[10px] font-mono">
+                    <div className="flex items-center gap-1 text-[10px]">
                       {(
                         [
                           { id: 'apa7', label: 'APA 7' },
@@ -522,8 +519,8 @@ export default function SourcePanel({
                           onClick={() => setCitationStyle(st.id)}
                           className={`px-1.5 py-0.5 rounded-[4px] border transition-colors cursor-pointer ${
                             citationStyle === st.id
-                              ? 'border-[var(--aria-accent)] text-[var(--aria-accent)] bg-[var(--aria-accent)]/10 font-semibold'
-                              : 'border-slate-200 dark:border-white/[0.07] text-slate-500 dark:text-[#71717A] hover:text-slate-900 dark:hover:text-[#EDEDED]'
+                              ? 'border-accent text-accent bg-accent/10 font-semibold'
+                              : 'border-line dark:border-line text-fg-muted dark:text-fg-muted hover:text-fg dark:hover:text-fg'
                           }`}
                         >
                           {st.label}
@@ -533,19 +530,19 @@ export default function SourcePanel({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <h3 className="text-[10.5px] font-mono font-semibold text-slate-600 dark:text-[#8B8B8E] uppercase tracking-wider">
+                    <h3 className="text-[10.5px] font-semibold text-fg-secondary dark:text-fg-secondary uppercase tracking-[0.06em]">
                       Primary Citations
                     </h3>
-                    <div className="flex items-center gap-1 text-[10px] font-mono">
+                    <div className="flex items-center gap-1 text-[10px]">
                       {(['ALL', 'OKF', 'RAG', 'LIVE'] as const).map((t) => (
                         <button
                           key={t}
                           type="button"
                           onClick={() => setTierFilter(t)}
-                          className={`px-1.5 py-0.5 rounded-[4px] border transition-colors transition-transform cursor-pointer ${
+                          className={`px-1.5 py-0.5 rounded-[4px] border transition-ui cursor-pointer ${
                             tierFilter === t
-                              ? 'border-[var(--aria-accent)] text-[var(--aria-accent)] bg-[var(--aria-accent)]/10 font-semibold'
-                              : 'border-slate-200 dark:border-white/[0.07] text-slate-600 dark:text-[#71717A] hover:text-slate-900 dark:hover:text-[#EDEDED]'
+                              ? 'border-accent text-accent bg-accent/10 font-semibold'
+                              : 'border-line dark:border-line text-fg-secondary dark:text-fg-muted hover:text-fg dark:hover:text-fg'
                           }`}
                         >
                           {t}
@@ -557,14 +554,14 @@ export default function SourcePanel({
 
                 {/* Focused Proof Banner when user clicks inline [n] */}
                 {selectedCitation && (
-                  <div className="p-2.5 bg-slate-50 dark:bg-[#09090B] border border-[var(--aria-accent)]/40 rounded-[7px] flex items-center justify-between gap-2 text-[10.5px] font-mono animate-fade-slide">
-                    <span className="text-[var(--aria-accent)] font-semibold truncate">
+                  <div className="p-2.5 bg-canvas dark:bg-canvas border border-accent/40 rounded-[7px] flex items-center justify-between gap-2 text-[10.5px] animate-fade-slide">
+                    <span className="text-accent font-semibold truncate">
                       Synced proof for Source [{selectedCitation.id + 1}]
                     </span>
                     <button
                       type="button"
                       onClick={() => onSelectCitation && onSelectCitation(null, null)}
-                      className="text-slate-500 hover:text-slate-900 dark:text-[#71717A] dark:hover:text-[#EDEDED] cursor-pointer shrink-0"
+                      className="text-fg-muted hover:text-fg dark:text-fg-muted dark:hover:text-fg cursor-pointer shrink-0"
                     >
                       Clear
                     </button>
@@ -593,19 +590,19 @@ export default function SourcePanel({
                         ref={(el) => (cardRefs.current[cit.id] = el)}
                         onClick={() => onSelectCitation && onSelectCitation(cit.id, quoteByCitationId.get(cit.id))}
                         style={{ ['--stagger-i' as any]: idx }}
-                        className={`stagger-card p-3 bg-slate-50/70 dark:bg-[#09090B] border rounded-[8px] space-y-2 cursor-pointer transition-colors transition-transform duration-200 ${
+                        className={`stagger-card p-3 bg-canvas/70 dark:bg-canvas border rounded-[8px] space-y-2 cursor-pointer transition-ui duration-200 ${
                           isSelected
-                            ? 'border-[var(--aria-accent)] ring-1 ring-[var(--aria-accent)]/25'
-                            : 'border-slate-200 dark:border-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.15]'
+                            ? 'border-accent ring-1 ring-accent/25'
+                            : 'border-line dark:border-line hover:border-line-strong dark:hover:border-line-strong'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-[11px] font-mono font-semibold text-slate-900 dark:text-[#EDEDED] tabular-nums">
+                            <span className="text-[11px] font-semibold text-fg dark:text-fg tabular-nums">
                               [{cit.id + 1}]
                             </span>
                             <span
-                              className="text-[9px] font-mono font-semibold px-1.5 py-0.2 rounded border shrink-0"
+                              className="text-[9px] font-semibold px-1.5 py-0.2 rounded border shrink-0"
                               style={{
                                 color: tierColor,
                                 borderColor: `${tierColor}40`,
@@ -615,7 +612,7 @@ export default function SourcePanel({
                               {cit.tier || 'LIVE'}
                             </span>
                             {cit.venue && (
-                              <span className="text-[10px] font-mono text-slate-500 dark:text-[#71717A] truncate">
+                              <span className="text-[10px] text-fg-muted dark:text-fg-muted truncate">
                                 {cit.venue}
                               </span>
                             )}
@@ -625,7 +622,7 @@ export default function SourcePanel({
                             <button
                               type="button"
                               onClick={(e) => handleCopyFormatted(cit, e)}
-                              className="px-1.5 py-0.5 text-[10px] font-mono text-slate-500 hover:text-slate-900 dark:text-[#8B8B8E] dark:hover:text-[#EDEDED] rounded hover:bg-slate-200 dark:hover:bg-[#18181E] transition-colors transition-transform inline-flex items-center gap-1 cursor-pointer"
+                              className="px-1.5 py-0.5 text-[10px] text-fg-muted hover:text-fg dark:text-fg-secondary dark:hover:text-fg rounded hover:bg-elevated dark:hover:bg-elevated transition-ui inline-flex items-center gap-1 cursor-pointer"
                               title={`Copy ${citationStyle.toUpperCase()} citation`}
                             >
                               {copiedId === cit.id ? (
@@ -646,7 +643,7 @@ export default function SourcePanel({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
-                                className="p-1 text-slate-500 hover:text-[var(--aria-accent)] dark:text-[#8B8B8E] dark:hover:text-[var(--aria-accent)] rounded hover:bg-slate-200 dark:hover:bg-[#18181E] transition-colors transition-transform"
+                                className="p-1 text-fg-muted hover:text-accent dark:text-fg-secondary dark:hover:text-accent rounded hover:bg-elevated dark:hover:bg-elevated transition-ui"
                                 title="Open source URL"
                               >
                                 <ExternalLink size={11} />
@@ -655,11 +652,11 @@ export default function SourcePanel({
                           </div>
                         </div>
 
-                        <p className="text-[12.5px] font-medium text-slate-900 dark:text-[#EDEDED] leading-snug">
+                        <p className="text-[12.5px] font-medium text-fg dark:text-fg leading-snug">
                           {cit.title || 'Untitled Reference'}
                         </p>
 
-                        <div className="text-[10.5px] font-mono text-slate-500 dark:text-[#71717A] leading-relaxed truncate">
+                        <div className="text-[10.5px] text-fg-muted dark:text-fg-muted leading-relaxed truncate">
                           {authorDisplay}
                           {cit.year ? ` · ${cit.year}` : ''}
                           {showVenueSeparately ? ` · ${cit.venue}` : ''}
@@ -682,14 +679,14 @@ export default function SourcePanel({
                                   : badge === 'Meta-Analysis' || badge === 'Systematic Review' || badge === 'RCT'
                                   ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-400 font-semibold'
                                   : badge === 'Open Access'
-                                  ? 'border-[var(--aria-accent)]/35 bg-[var(--aria-accent)]/10 text-[var(--aria-accent)]'
+                                  ? 'border-accent/35 bg-accent/10 text-accent'
                                   : badge === 'Preprint'
                                   ? 'border-amber-500/35 bg-amber-500/10 text-amber-400'
-                                  : 'border-slate-300 dark:border-white/[0.10] bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-[#94A3B8]';
+                                  : 'border-line-strong dark:border-line-strong bg-elevated dark:bg-fg/[0.04] text-fg-secondary dark:text-fg-secondary';
                               return (
                                 <span
                                   key={badge}
-                                  className={`px-1.5 py-[1px] rounded-[4px] border text-[9.5px] font-mono leading-tight ${badgeCls}`}
+                                  className={`px-1.5 py-[1px] rounded-[4px] border text-[9.5px] leading-tight ${badgeCls}`}
                                 >
                                   {badge}
                                 </span>
@@ -701,7 +698,7 @@ export default function SourcePanel({
                         {cit.snippet && (
                           <div className="space-y-1">
                             <div
-                              className={`p-2.5 bg-white dark:bg-[#111115] border border-slate-200 dark:border-white/[0.05] rounded-[6px] text-[11.5px] font-sans text-slate-700 dark:text-[#A1A1AA] leading-[1.55] border-l-2 border-l-[var(--aria-accent)]/50 ${
+                              className={`p-2.5 bg-surface dark:bg-surface border border-line dark:border-line rounded-[6px] text-[11.5px] font-sans text-fg-secondary dark:text-fg-secondary leading-[1.55] border-l-2 border-l-[var(--aria-accent)]/50 ${
                                 isExpanded ? '' : 'line-clamp-3'
                               }`}
                             >
@@ -714,7 +711,7 @@ export default function SourcePanel({
                                   e.stopPropagation();
                                   setExpandedSnippets((prev) => ({ ...prev, [cit.id]: !prev[cit.id] }));
                                 }}
-                                className="inline-flex items-center gap-1 text-[10px] font-mono text-[var(--aria-accent)] hover:underline cursor-pointer"
+                                className="inline-flex items-center gap-1 text-[10px] text-accent hover:underline cursor-pointer"
                               >
                                 <span>{isExpanded ? 'Show less' : 'Read excerpt'}</span>
                                 <ChevronDown size={10} className={`transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
@@ -732,20 +729,20 @@ export default function SourcePanel({
             {/* TAB 2: AUDIT */}
             {activeTab === 'audit' && (
               <div className="space-y-4">
-                <div className="p-3.5 bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.07] rounded-[8px] space-y-2.5">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/[0.05] text-[11.5px] font-mono">
-                    <span className="text-slate-600 dark:text-[#8B8B8E]">Retrieval Architecture</span>
-                    <span className="text-[var(--aria-accent)] font-semibold whitespace-nowrap">Tri-Tier Cascade</span>
+                <div className="p-3.5 bg-canvas dark:bg-canvas border border-line dark:border-line rounded-[8px] space-y-2.5">
+                  <div className="flex items-center justify-between pb-2 border-b border-line dark:border-line text-[11.5px]">
+                    <span className="text-fg-secondary dark:text-fg-secondary">Retrieval Architecture</span>
+                    <span className="text-accent font-semibold whitespace-nowrap">Tri-Tier Cascade</span>
                   </div>
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/[0.05] text-[11.5px] font-mono">
-                    <span className="text-slate-600 dark:text-[#8B8B8E]">Claim Verification</span>
+                  <div className="flex items-center justify-between pb-2 border-b border-line dark:border-line text-[11.5px]">
+                    <span className="text-fg-secondary dark:text-fg-secondary">Claim Verification</span>
                     <span className={`tabular-nums ${claimVerificationClass}`}>{claimVerificationText}</span>
                   </div>
-                  <div className="flex items-center justify-between text-[11.5px] font-mono">
-                    <span className="text-slate-600 dark:text-[#8B8B8E]">Deterministic Entailment</span>
+                  <div className="flex items-center justify-between text-[11.5px]">
+                    <span className="text-fg-secondary dark:text-fg-secondary">Deterministic Entailment</span>
                     <div className="flex items-center gap-2">
                       {entailmentPctNumber !== null && (
-                        <div className="w-16 h-1.5 bg-slate-200 dark:bg-white/[0.06] rounded-full overflow-hidden">
+                        <div className="w-16 h-1.5 bg-elevated dark:bg-fg/[0.06] rounded-full overflow-hidden">
                           <div
                             className={`h-full w-full origin-left rounded-full transition-transform duration-300 ${
                               entailmentPctNumber >= 75 ? 'bg-emerald-400' : 'bg-amber-400'
@@ -762,10 +759,10 @@ export default function SourcePanel({
                 {normalizedClaims.length > 0 ? (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-[10.5px] font-mono font-semibold text-slate-600 dark:text-[#8B8B8E] uppercase tracking-wider">
+                      <h3 className="text-[10.5px] font-semibold text-fg-secondary dark:text-fg-secondary uppercase tracking-[0.06em]">
                         Claim-by-Claim Entailment
                       </h3>
-                      <span className="text-[10px] font-mono text-slate-500 dark:text-[#71717A] tabular-nums">
+                      <span className="text-[10px] text-fg-muted dark:text-fg-muted tabular-nums">
                         {claimsSupportedCount}/{claimsTotalCount} Supported
                       </span>
                     </div>
@@ -790,18 +787,18 @@ export default function SourcePanel({
                         <div
                           key={claim.claim_id}
                           style={{ ['--stagger-i' as any]: idx }}
-                          className="stagger-card p-3 bg-slate-50/70 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.07] rounded-[8px] space-y-2"
+                          className="stagger-card p-3 bg-canvas/70 dark:bg-canvas border border-line dark:border-line rounded-[8px] space-y-2"
                         >
                           <div className="flex items-start gap-2 min-w-0">
                             <span className={`w-2 h-2 rounded-full ${dotClass} shrink-0 mt-1.5`} />
-                            <p className="text-[11.5px] text-slate-800 dark:text-[#EDEDED] leading-relaxed">
+                            <p className="text-[11.5px] text-fg dark:text-fg leading-relaxed">
                               {claim.text}
                             </p>
                           </div>
 
-                          <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-white/[0.05]">
+                          <div className="flex items-center justify-between gap-2 pt-1 border-t border-line/70 dark:border-line">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-[10px] font-mono text-slate-500 dark:text-[#8B8B8E]">
+                              <span className="text-[10px] text-fg-muted dark:text-fg-secondary">
                                 {claim.polarity === 'contested' || claim.status === 'unsupported'
                                   ? 'Contested'
                                   : claim.polarity === 'supported' || claim.status === 'supported'
@@ -817,7 +814,7 @@ export default function SourcePanel({
                                       onSelectCitation &&
                                       onSelectCitation(cid, claim.evidence_quote || claim.evidence)
                                     }
-                                    className="px-1.5 py-0.2 bg-white dark:bg-[#111115] border border-slate-200 dark:border-white/[0.08] text-[9.5px] font-mono rounded hover:border-[var(--aria-accent)] text-[var(--aria-accent)] tabular-nums cursor-pointer"
+                                    className="px-1.5 py-0.2 bg-surface dark:bg-surface border border-line dark:border-line text-[9.5px] rounded hover:border-accent text-accent tabular-nums cursor-pointer"
                                   >
                                     [{cid + 1}]
                                   </button>
@@ -825,20 +822,20 @@ export default function SourcePanel({
                             </div>
 
                             <div className="flex items-center gap-1.5">
-                              <div className="w-14 h-1 bg-slate-200 dark:bg-white/[0.08] rounded-full overflow-hidden">
+                              <div className="w-14 h-1 bg-elevated dark:bg-fg/[0.08] rounded-full overflow-hidden">
                                 <div
                                   className={`h-full w-full origin-left rounded-full ${dotClass}`}
                                   style={{ transform: `scaleX(${Math.min(1, covPct / 100)})` }}
                                 />
                               </div>
-                              <span className="text-[9.5px] font-mono text-slate-500 dark:text-[#8B8B8E] tabular-nums">
+                              <span className="text-[9.5px] text-fg-muted dark:text-fg-secondary tabular-nums">
                                 {covPct}%
                               </span>
                             </div>
                           </div>
 
                           {(claim.evidence_quote || claim.evidence) && (
-                            <p className="text-[10.5px] font-sans text-slate-600 dark:text-[#8B8B8E] italic leading-snug line-clamp-2 pl-2 border-l border-slate-300 dark:border-white/[0.1]">
+                            <p className="text-[10.5px] font-sans text-fg-secondary dark:text-fg-secondary italic leading-snug line-clamp-2 pl-2 border-l border-line-strong dark:border-line-strong">
                               &ldquo;{claim.evidence_quote || claim.evidence}&rdquo;
                             </p>
                           )}
@@ -847,7 +844,7 @@ export default function SourcePanel({
                     })}
                   </div>
                 ) : (
-                  <div className="p-6 text-center rounded-[8px] border border-dashed border-slate-200 dark:border-white/[0.08] text-[11px] font-mono text-slate-500 dark:text-[#71717A]">
+                  <div className="p-6 text-center rounded-[8px] border border-dashed border-line dark:border-line text-[11px] text-fg-muted dark:text-fg-muted">
                     {isPendingStage
                       ? 'Deterministic entailment audit running...'
                       : 'No sentence-level claims recorded for this response.'}
@@ -860,10 +857,10 @@ export default function SourcePanel({
             {activeTab === 'figures' && (
               <div className="space-y-3">
                 {figures.length === 0 && !chart ? (
-                  <div className="py-16 px-4 text-center rounded-[8px] border border-dashed border-slate-200 dark:border-white/[0.08] space-y-2">
-                    <ImageIcon size={24} className="mx-auto text-slate-400 dark:text-[#71717A] stroke-[1.5]" />
-                    <p className="text-[12px] font-medium text-slate-700 dark:text-[#EDEDED]">No Verified Figures</p>
-                    <p className="text-[11px] font-mono text-slate-500 dark:text-[#71717A]">
+                  <div className="py-16 px-4 text-center rounded-[8px] border border-dashed border-line dark:border-line space-y-2">
+                    <ImageIcon size={24} className="mx-auto text-fg-muted dark:text-fg-muted stroke-[1.5]" />
+                    <p className="text-[12px] font-medium text-fg-secondary dark:text-fg">No Verified Figures</p>
+                    <p className="text-[11px] text-fg-muted dark:text-fg-muted">
                       High-resolution Wikimedia diagrams, maps, and quantitative charts appear here when verified for the active topic.
                     </p>
                   </div>
@@ -875,12 +872,12 @@ export default function SourcePanel({
                         <div
                           key={fig.url || idx}
                           style={{ ['--stagger-i' as any]: idx }}
-                          className="stagger-card p-3 bg-slate-50/70 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.08] rounded-[8px] space-y-2"
+                          className="stagger-card p-3 bg-canvas/70 dark:bg-canvas border border-line dark:border-line rounded-[8px] space-y-2"
                         >
                           <button
                             type="button"
                             onClick={() => onOpenFigureLightbox?.(idx)}
-                            className="group relative w-full overflow-hidden rounded-[6px] bg-white dark:bg-[#050811] border border-slate-200 dark:border-white/[0.06] flex items-center justify-center max-h-56 cursor-zoom-in"
+                            className="group relative w-full overflow-hidden rounded-[6px] bg-surface dark:bg-canvas border border-line dark:border-line flex items-center justify-center max-h-56 cursor-zoom-in"
                             title="Inspect Scientific Plate (1×–4×)"
                           >
                             <img
@@ -890,29 +887,29 @@ export default function SourcePanel({
                               className="max-h-56 w-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
                               onError={() => setFailedFigures((prev) => ({ ...prev, [fig.url]: true }))}
                             />
-                            <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/65 text-[9.5px] font-mono text-white opacity-85 group-hover:opacity-100">
+                            <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/65 text-[9.5px] text-white opacity-85 group-hover:opacity-100">
                               <ZoomIn size={10} />
                               <span>Inspect</span>
                             </span>
                           </button>
                           <div className="space-y-1">
-                            <p className="text-[12px] font-semibold text-slate-900 dark:text-[#EDEDED] leading-snug">
+                            <p className="text-[12px] font-semibold text-fg dark:text-fg leading-snug">
                               Figure {idx + 1}: {fig.title}
                             </p>
                             {fig.caption && (
-                              <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+                              <p className="text-[11px] text-fg-secondary dark:text-fg-secondary leading-relaxed">
                                 {fig.caption}
                               </p>
                             )}
                           </div>
-                          <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-[#71717A] pt-1.5 border-t border-slate-200 dark:border-white/[0.05]">
+                          <div className="flex items-center justify-between text-[10px] text-fg-muted dark:text-fg-muted pt-1.5 border-t border-line dark:border-line">
                             <span className="truncate">{fig.attribution || 'Wikimedia Commons'}</span>
                             {figUrl && (
                               <a
                                 href={figUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[var(--aria-accent)] hover:underline inline-flex items-center gap-1 shrink-0"
+                                className="text-accent hover:underline inline-flex items-center gap-1 shrink-0"
                               >
                                 <span>Record</span>
                                 <ExternalLink size={10} />
@@ -924,17 +921,17 @@ export default function SourcePanel({
                     })}
 
                     {chart && (
-                      <div className="p-3 bg-slate-50/70 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.08] rounded-[8px] space-y-1.5">
-                        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-900 dark:text-[#EDEDED]">
-                          <BarChart2 size={13} className="text-[var(--aria-accent)]" />
+                      <div className="p-3 bg-canvas/70 dark:bg-canvas border border-line dark:border-line rounded-[8px] space-y-1.5">
+                        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-fg dark:text-fg">
+                          <BarChart2 size={13} className="text-accent" />
                           <span>{chart.title}</span>
                         </div>
                         {chart.caption && (
-                          <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+                          <p className="text-[11px] text-fg-secondary dark:text-fg-secondary leading-relaxed">
                             {chart.caption}
                           </p>
                         )}
-                        <p className="text-[10px] font-mono text-slate-500 dark:text-[#71717A]">
+                        <p className="text-[10px] text-fg-muted dark:text-fg-muted">
                           {chart.categories?.length || 0} verified comparative categories · {chart.y_label}
                         </p>
                       </div>

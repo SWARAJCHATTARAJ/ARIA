@@ -47,11 +47,11 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
     if (!this.state.hasError) return this.props.children;
 
     return (
-      <div className="fixed inset-0 bg-[#09090B] text-[#F4F4F6] flex items-center justify-center p-4 select-none">
-        <div className="w-full max-w-md p-8 bg-[#111115] border border-white/[0.09] animate-view-enter">
-          <div className="flex items-center gap-2.5 pb-4 mb-4 border-b border-white/[0.07]">
+      <div className="fixed inset-0 bg-canvas text-fg flex items-center justify-center p-4 select-none">
+        <div className="w-full max-w-md p-8 bg-surface border border-line animate-view-enter">
+          <div className="flex items-center gap-2.5 pb-4 mb-4 border-b border-line">
             <span className="w-2 h-2 rounded-full bg-[#C95A5A] shrink-0" />
-            <span className="font-mono text-[11px] tracking-[0.2em] text-[#A1A1AA] uppercase">
+            <span className=" text-[11px] tracking-[0.06em] text-fg-secondary uppercase">
               {this.props.surface ? `${this.props.surface} error` : 'Unexpected error'}
             </span>
           </div>
@@ -59,11 +59,11 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
           <h1 className="text-xl font-semibold tracking-tight mb-2">
             Something broke while rendering.
           </h1>
-          <p className="text-sm text-[#A1A1AA] leading-relaxed mb-2">
+          <p className="text-sm text-fg-secondary leading-relaxed mb-2">
             The view crashed but your session and research history are safe. Reload to restore the
             workspace.
           </p>
-          <p className="font-mono text-[10px] text-[#52525B] break-all mb-6">
+          <p className="text-[10px] text-fg-muted break-all mb-6">
             {this.state.message}
           </p>
 
@@ -71,14 +71,14 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
             <button
               type="button"
               onClick={this.handleReload}
-              className="ui-btn flex-1 py-2.5 bg-[#F4F4F6] hover:bg-white text-[#09090B] text-sm font-medium"
+              className="ui-btn flex-1 py-2.5 bg-accent hover:bg-accent-hover text-accent-fg text-sm font-medium"
             >
               Reload workspace
             </button>
             <button
               type="button"
               onClick={this.handleReset}
-              className="ui-btn px-4 py-2.5 bg-[#16161C] hover:bg-[#1C1C24] border border-white/[0.09] hover:border-white/[0.16] text-[#A1A1AA] hover:text-[#F4F4F6] text-sm font-medium"
+              className="ui-btn px-4 py-2.5 bg-surface hover:bg-elevated border border-line hover:border-line-strong text-fg-secondary hover:text-fg text-sm font-medium"
             >
               Try again
             </button>

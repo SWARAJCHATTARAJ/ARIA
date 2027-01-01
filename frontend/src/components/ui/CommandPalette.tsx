@@ -54,7 +54,7 @@ export default function CommandPalette({
         category: 'Actions',
         label: 'Start New Research Question',
         sublabel: 'Open a fresh editorial workspace',
-        icon: <PlusCircle size={14} className="text-[var(--aria-accent)]" />,
+        icon: <PlusCircle size={14} className="text-accent" />,
         onSelect: () => {
           onNavigate('query');
           onClose();
@@ -111,7 +111,7 @@ export default function CommandPalette({
           category: 'History',
           label: h.query,
           sublabel: h.snippet ? h.snippet.slice(0, 75) + '...' : undefined,
-          icon: <Clock size={14} className="text-[#8B8B8E]" />,
+          icon: <Clock size={14} className="text-fg-secondary" />,
           onSelect: () => {
             if (onStartQuery) onStartQuery(h.query);
             else onNavigate('query');
@@ -132,7 +132,7 @@ export default function CommandPalette({
           category: 'Collections',
           label: c.query,
           sublabel: c.content ? c.content.slice(0, 75) + '...' : undefined,
-          icon: <FolderGit2 size={14} className="text-[var(--aria-accent)]" />,
+          icon: <FolderGit2 size={14} className="text-accent" />,
           onSelect: () => {
             if (onStartQuery) onStartQuery(c.query);
             else onNavigate('collections');
@@ -221,11 +221,11 @@ export default function CommandPalette({
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
 
       <div
-        className="relative w-full max-w-xl overflow-hidden z-10 animate-fade-slide bg-[#111115] border border-white/[0.09] rounded-[10px] shadow-2xl"
+        className="relative w-full max-w-xl overflow-hidden z-10 animate-fade-slide bg-surface border border-line rounded-[10px] shadow-2xl"
       >
         {/* Search Input */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.07] bg-[#0C0C0F]">
-          <Search size={16} className="text-[#71717A] shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-line bg-sidebar">
+          <Search size={16} className="text-fg-muted shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -235,18 +235,18 @@ export default function CommandPalette({
               setSelectedIndex(0);
             }}
             placeholder="Search views, history, collections, or ask a question..."
-            className="w-full bg-transparent text-[14px] font-sans text-[#EDEDED] placeholder-[#71717A] focus:outline-none"
+            className="w-full bg-transparent text-[14px] font-sans text-fg placeholder-fg-muted focus:outline-none"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="text-[#71717A] hover:text-[#EDEDED] p-1 active:scale-[0.98]"
+              className="text-fg-muted hover:text-fg p-1 active:scale-[0.98]"
               aria-label="Clear query"
             >
               <X size={14} />
             </button>
           )}
-          <span className="text-[10px] font-mono text-[#71717A] border border-white/[0.07] px-1.5 py-0.5 rounded-[3px] shrink-0 hidden sm:inline">
+          <span className="text-[10px] text-fg-muted border border-line px-1.5 py-0.5 rounded-[3px] shrink-0 hidden sm:inline">
             ESC
           </span>
         </div>
@@ -254,7 +254,7 @@ export default function CommandPalette({
         {/* Results List */}
         <div
           ref={listRef}
-          className="max-h-80 overflow-y-auto hud-scroll p-2 divide-y divide-white/[0.04]"
+          className="max-h-80 overflow-y-auto hud-scroll p-2 divide-y divide-line"
         >
           {/* Quick Query action if text typed */}
           {query.trim() && (
@@ -264,20 +264,20 @@ export default function CommandPalette({
                 else onNavigate('query');
                 onClose();
               }}
-              className="p-2.5 rounded-[6px] text-[12px] font-mono flex items-center justify-between cursor-pointer bg-[#18181E] border border-white/[0.12] text-[#EDEDED] mb-1 active:scale-[0.98] transition-colors transition-transform"
+              className="p-2.5 rounded-[6px] text-[12px] flex items-center justify-between cursor-pointer bg-elevated border border-line-strong text-fg mb-1 active:scale-[0.98] transition-ui"
             >
               <span className="flex items-center gap-2 truncate pr-2">
-                <Sparkles size={14} className="text-[var(--aria-accent)] shrink-0" />
+                <Sparkles size={14} className="text-accent shrink-0" />
                 <span className="truncate">Synthesize &quot;{query.trim()}&quot;</span>
               </span>
-              <span className="text-[10px] text-[#71717A] shrink-0 flex items-center gap-1 font-mono">
+              <span className="text-[10px] text-fg-muted shrink-0 flex items-center gap-1">
                 Enter ↵
               </span>
             </div>
           )}
 
           {filtered.length === 0 && !query.trim() && (
-            <div className="p-6 text-center text-[12px] font-mono text-[#71717A]">
+            <div className="p-6 text-center text-[12px] text-fg-muted">
               Type to search views, past research, or collections.
             </div>
           )}
@@ -289,30 +289,30 @@ export default function CommandPalette({
                 key={action.id}
                 onClick={() => action.onSelect()}
                 onMouseEnter={() => setSelectedIndex(idx)}
-                className={`p-2.5 rounded-[6px] text-[13px] font-sans flex items-center justify-between cursor-pointer transition-colors transition-transform active:scale-[0.98] ${
+                className={`p-2.5 rounded-[6px] text-[13px] font-sans flex items-center justify-between cursor-pointer transition-ui active:scale-[0.98] ${
                   isSelected
-                    ? 'bg-[#18181E] text-[#EDEDED] pl-3'
-                    : 'text-[#8B8B8E] hover:bg-[#18181E]/60 hover:text-[#EDEDED]'
+                    ? 'bg-elevated text-fg pl-3'
+                    : 'text-fg-secondary hover:bg-elevated/60 hover:text-fg'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0 pr-3">
-                  <span className={isSelected ? 'text-[var(--aria-accent)]' : 'text-[#71717A]'}>
+                  <span className={isSelected ? 'text-accent' : 'text-fg-muted'}>
                     {action.icon}
                   </span>
                   <div className="min-w-0">
                     <div className="truncate font-medium">{action.label}</div>
                     {action.sublabel && (
-                      <div className="truncate text-[11px] font-mono text-[#71717A]">
+                      <div className="truncate text-[11px] text-fg-muted">
                         {action.sublabel}
                       </div>
                     )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[9px] font-mono uppercase tracking-wider text-[#71717A] bg-[#0C0C0F] px-1.5 py-0.5 rounded-[3px] border border-white/[0.07]">
+                  <span className="text-[9px] uppercase tracking-[0.06em] text-fg-muted bg-sidebar px-1.5 py-0.5 rounded-[3px] border border-line">
                     {action.category}
                   </span>
-                  {isSelected && <ArrowRight size={12} className="text-[var(--aria-accent)]" />}
+                  {isSelected && <ArrowRight size={12} className="text-accent" />}
                 </div>
               </div>
             );
@@ -320,7 +320,7 @@ export default function CommandPalette({
         </div>
 
         {/* Footer shortcuts */}
-        <div className="px-4 py-2 bg-[#0C0C0F] border-t border-white/[0.07] flex items-center justify-between text-[10px] font-mono text-[#71717A]">
+        <div className="px-4 py-2 bg-sidebar border-t border-line flex items-center justify-between text-[10px] text-fg-muted">
           <span>Navigate with ↑ ↓ · Select with ↵</span>
           <span>ARIA Command Palette</span>
         </div>

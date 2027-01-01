@@ -75,9 +75,10 @@ Most AI tools generate fluent answers first and treat accuracy as an afterthough
 | **Academic Source Controls** | Scope across **9 discipline branches**, **2 research modes** (`Synthesis` / `Deep Compare`), **Strict Academic** entailment gating, **Peer-Reviewed Only** (OpenAlex, arXiv, Crossref, Semantic Scholar, PubMed), and publication recency (`2Y` / `5Y` / `All`). |
 | **Publication-Grade Exports** | Export formatted **Academic Paper** or **Executive Brief** PDFs (PyMuPDF + Unicode/LaTeX math + optional Claim Verification Ledger + Matplotlib plots), Overleaf-ready **`.tex`**, Zotero **`.ris`**, **`.bib`**, **`.md`**, and one-click **APA 7 / IEEE / Chicago / BibTeX** citations. |
 | **Curiosity Pathways** | Every report ends with 3 topic-grounded exploration cards—**Deep Dive**, **Counter-View**, and **Applied**—turning answers into structured research loops. |
+| **Research Library** | The open thread survives tab switches, reloads, and app restarts. Every finished report is saved with its sources, so History and Collections reopen instantly and offline, with one-click re-run for fresh sources. History is searchable and grouped by day. |
 | **Cross-Platform Native UX** | One unified codebase powering **Web**, **Windows `.exe`** (Tauri v2), and **Android `.apk`** (Capacitor 8 + custom `DirectDownloadPlugin` via `MediaStore.Downloads` into `Downloads/ARIA/`). |
 | **Authenticated Access** | Mandatory workspace authentication powered by **Supabase Email/Password** (with password recovery) and **GitHub OAuth PKCE**, plus in-settings permanent account deletion. |
-| **4 Curated Themes** | Switch seamlessly between **Cyber Cyan**, **Emerald Biolab**, **Obsidian Gold**, and **Solaris Paper** across Dark, Light, and System surfaces with Serif/Sans typography options. |
+| **4 Curated Themes** | **Ink**, **Lab**, **Graphite**, and **Paper** across Dark, Light, and System surfaces, built on a single token system (CSS variables consumed by Tailwind). Bundled Inter Tight, Source Serif 4, and JetBrains Mono fonts work fully offline in the native apps. |
 
 ---
 

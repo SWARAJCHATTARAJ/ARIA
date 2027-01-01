@@ -86,7 +86,7 @@ Unknown Citation 42: This marker also has no citation [[c:42]] and must be dropp
       {/* Test Page Header */}
       <div className="border-b border-ink-surface pb-4 flex justify-between items-center">
         <div>
-          <span className="font-mono text-[10px] text-tier-live uppercase tracking-widest bg-tier-live/10 px-2 py-0.5 border border-tier-live/30">
+          <span className=" text-[10px] text-tier-live uppercase tracking-[0.06em] bg-tier-live/10 px-2 py-0.5 border border-tier-live/30">
             Dev-Only Test Page
           </span>
           <h1 className="text-lg font-mono font-bold text-white mt-1">
@@ -106,7 +106,7 @@ Unknown Citation 42: This marker also has no citation [[c:42]] and must be dropp
 
       {/* Test 1 */}
       <section className="bg-ink-surface/30 p-5 border border-ink-surface space-y-3">
-        <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-tier-okf">
+        <h2 className=" text-xs font-bold uppercase tracking-[0.06em] text-tier-okf">
           Case 1: Table with Mismatched Columns (3 headers, rows with 2, 5, and 1 cells)
         </h2>
         <div className="bg-ink-base p-4 border border-ink-surface">
@@ -116,7 +116,7 @@ Unknown Citation 42: This marker also has no citation [[c:42]] and must be dropp
 
       {/* Test 2 */}
       <section className="bg-ink-surface/30 p-5 border border-ink-surface space-y-3">
-        <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-tier-okf">
+        <h2 className=" text-xs font-bold uppercase tracking-[0.06em] text-tier-okf">
           Case 2: Unclosed **bold Syntax
         </h2>
         <div className="bg-ink-base p-4 border border-ink-surface">
@@ -126,7 +126,7 @@ Unknown Citation 42: This marker also has no citation [[c:42]] and must be dropp
 
       {/* Test 3 */}
       <section className="bg-ink-surface/30 p-5 border border-ink-surface space-y-3">
-        <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-tier-okf">
+        <h2 className=" text-xs font-bold uppercase tracking-[0.06em] text-tier-okf">
           Case 3: javascript: URI Filtering
         </h2>
         <div className="bg-ink-base p-4 border border-ink-surface">
@@ -136,7 +136,7 @@ Unknown Citation 42: This marker also has no citation [[c:42]] and must be dropp
 
       {/* Test 4 */}
       <section className="bg-ink-surface/30 p-5 border border-ink-surface space-y-3">
-        <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-tier-okf">
+        <h2 className=" text-xs font-bold uppercase tracking-[0.06em] text-tier-okf">
           Case 4: Raw &lt;script&gt; Text Escaping
         </h2>
         <div className="bg-ink-base p-4 border border-ink-surface">
@@ -147,7 +147,7 @@ Unknown Citation 42: This marker also has no citation [[c:42]] and must be dropp
       {/* Test 5 */}
       <section className="bg-ink-surface/30 p-5 border border-ink-surface space-y-3">
         <div className="flex justify-between items-center">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-tier-okf">
+          <h2 className=" text-xs font-bold uppercase tracking-[0.06em] text-tier-okf">
             Case 5: Split In-Flight Marker Buffer ([[, [[c, [[c:0, [[c:0]])
           </h2>
           <div className="flex items-center gap-2">
@@ -192,7 +192,7 @@ Unknown Citation 42: This marker also has no citation [[c:42]] and must be dropp
 
       {/* Test 6 */}
       <section className="bg-ink-surface/30 p-5 border border-ink-surface space-y-3">
-        <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-tier-okf">
+        <h2 className=" text-xs font-bold uppercase tracking-[0.06em] text-tier-okf">
           Case 6: Marker with Unknown IDs (only 0 and 1 exist in mock context)
         </h2>
         <div className="bg-ink-base p-4 border border-ink-surface">
@@ -203,7 +203,7 @@ Unknown Citation 42: This marker also has no citation [[c:42]] and must be dropp
       {/* Test 7: Audit Sweep against Real Q3 Fixture (James Webb Space Telescope Discoveries) */}
       <section className="bg-ink-surface/30 p-5 border border-ink-surface space-y-3" id="audit-sweep-q3">
         <div className="flex justify-between items-center">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-tier-okf">
+          <h2 className=" text-xs font-bold uppercase tracking-[0.06em] text-tier-okf">
             Case 7: Audit Sweep on Real Q3 Fixture (JWST 2024 Discoveries)
           </h2>
           <span className="font-mono text-[10px] text-gray-400 bg-ink-surface px-2 py-0.5 border border-ink-surface">
@@ -226,7 +226,7 @@ Unknown Citation 42: This marker also has no citation [[c:42]] and must be dropp
       {/* Test 8: Audit Sweep against Table Cells (Real OKF Fixture: Autonomous Systems Taxonomy) */}
       <section className="bg-ink-surface/30 p-5 border border-ink-surface space-y-3" id="audit-sweep-table">
         <div className="flex justify-between items-center">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-tier-okf">
+          <h2 className=" text-xs font-bold uppercase tracking-[0.06em] text-tier-okf">
             Case 8: Audit Sweep on Table Cells (Real OKF Autonomy Taxonomy)
           </h2>
           <span className="font-mono text-[10px] text-gray-400 bg-ink-surface px-2 py-0.5 border border-ink-surface">

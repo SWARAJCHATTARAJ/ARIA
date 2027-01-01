@@ -10,6 +10,7 @@ import { useOnlineStatus } from './hooks/useOnlineStatus';
 import LoginScreen from './components/LoginScreen';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import { recordSourceExplored } from './utils/researchPulse';
+import { clearActiveThread } from './services/storage';
 import { Loader2, X, Keyboard } from 'lucide-react';
 
 const MarkdownTestHarness = lazy(() => import('./components/MarkdownTestHarness'));
@@ -26,7 +27,7 @@ function ConnectivityBanner() {
   if (!offline) return null;
   return (
     <div
-      className="fixed top-0 inset-x-0 z-[60] aria-matte border-b border-tier-live/40 safe-pt flex items-center justify-center gap-2 py-1.5 font-mono text-[10px] uppercase tracking-widest text-tier-live aria-cascade"
+      className="fixed top-0 inset-x-0 z-[60] aria-matte border-b border-tier-live/40 safe-pt flex items-center justify-center gap-2 py-1.5 text-[10px] uppercase tracking-[0.06em] text-tier-live aria-cascade"
       role="status"
     >
       <span className="w-1.5 h-1.5 rounded-full bg-tier-live animate-pulse" />
@@ -42,7 +43,7 @@ export default function App() {
 
   if (isTestMode) {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-ink-base text-gray-400 p-8 font-mono text-xs">Loading Test Harness...</div>}>
+      <Suspense fallback={<div className="min-h-screen bg-ink-base text-fg-secondary p-8 text-xs">Loading Test Harness...</div>}>
         <MarkdownTestHarness />
       </Suspense>
     );
@@ -67,9 +68,9 @@ function RootGate() {
 
   if (isLoading) {
     return (
-      <div className="fixed inset-0 z-50 bg-[#09090B] flex flex-col items-center justify-center gap-3 select-none">
-        <Loader2 size={18} className="animate-spin text-[#52525B]" />
-        <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#52525B]">
+      <div className="fixed inset-0 z-50 bg-canvas flex flex-col items-center justify-center gap-3 select-none">
+        <Loader2 size={18} className="animate-spin text-fg-muted" />
+        <span className=" text-[10px] tracking-[0.06em] uppercase text-fg-muted">
           Restoring session
         </span>
       </div>
@@ -100,7 +101,10 @@ const DESKTOP_SHORTCUTS = [
 
 function AppShell() {
   const { settings } = useSettingsStore();
-  const [isSourcePanelOpen, setSourcePanelOpen] = useState(true);
+  // Docked beside the report on desktop; on phones/tablets it is an overlay, so start closed
+  const [isSourcePanelOpen, setSourcePanelOpen] = useState(
+    () => typeof window === 'undefined' || window.innerWidth >= 1024
+  );
   const [activeTab, setActiveTab] = useState('query');
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [hasQuery, setHasQuery] = useState(false);
@@ -113,6 +117,7 @@ function AppShell() {
 
   // Query handed over from History -> New question
   const [pendingQuery, setPendingQuery] = useState<string | null>(null);
+  const [pendingFresh, setPendingFresh] = useState(true);
 
   // Active query state shared with SourcePanel
   const [activeCitations, setActiveCitations] = useState<Citation[]>([]);
@@ -122,6 +127,7 @@ function AppShell() {
   const [hasActiveError, setHasActiveError] = useState<boolean>(false);
 
   const startNewThread = useCallback(() => {
+    clearActiveThread();
     setPendingQuery(null);
     setHasQuery(false);
     setActiveCitations([]);
@@ -224,7 +230,9 @@ function AppShell() {
     recordSourceExplored();
   }, []);
 
-  const handleOpenQuery = useCallback((query: string) => {
+  /** fresh=false reopens the saved answer instantly when one exists; fresh=true re-runs research. */
+  const handleOpenQuery = useCallback((query: string, fresh = true) => {
+    setPendingFresh(fresh);
     setPendingQuery(query);
     setActiveTab('query');
   }, []);
@@ -258,7 +266,7 @@ function AppShell() {
     <div
       data-runtime={isNativeRuntime ? 'native' : 'web'}
       data-preset={settings.themePreset}
-      className="flex flex-col md:flex-row h-[100dvh] min-h-[100dvh] bg-[#09090B] text-[#EDEDED] font-sans overflow-hidden relative select-none"
+      className="flex flex-col md:flex-row h-[100dvh] min-h-[100dvh] bg-canvas text-fg font-sans overflow-hidden relative select-none"
     >
       {/* Mobile Top Bar (< 768px): hidden in Focus / Manuscript Mode */}
       {!isFocusMode && (
@@ -282,7 +290,7 @@ function AppShell() {
         aria-hidden={!isMobileDrawerOpen}
       />
       <aside
-        className={`md:hidden fixed inset-y-0 left-0 z-50 h-full w-72 max-w-[85vw] bg-[#0C0C0F] border-r border-white/[0.07] overflow-y-auto overscroll-contain will-change-transform ${
+        className={`md:hidden fixed inset-y-0 left-0 z-50 h-full w-72 max-w-[85vw] bg-sidebar border-r border-line overflow-y-auto overscroll-contain will-change-transform ${
           isMobileDrawerOpen ? 'aria-drawer-open' : 'aria-drawer'
         } ${isMobileDrawerOpen ? '' : 'pointer-events-none'}`}
         aria-hidden={!isMobileDrawerOpen}
@@ -296,7 +304,7 @@ function AppShell() {
 
       {/* Desktop Sidebar (>= 768px): collapsed in Focus / Manuscript Mode */}
       {!isFocusMode && (
-        <div className="hidden md:block shrink-0 h-full bg-[#0C0C0F]">
+        <div className="hidden md:block shrink-0 h-full bg-sidebar">
           <Sidebar
             activeTab={activeTab}
             onTabChange={handleTabChange}
@@ -309,11 +317,10 @@ function AppShell() {
 
       {/* Center Thread Workspace */}
       <ErrorBoundary surface="Workspace">
-        <main
-          key={activeTab}
-          className="flex-1 flex flex-col h-full md:border-r border-white/[0.07] bg-[#09090B] w-full overflow-hidden animate-fade-slide relative"
-        >
-          {activeTab === 'query' && (
+        <main className="flex-1 flex flex-col h-full md:border-r border-line bg-canvas w-full overflow-hidden relative">
+          {/* The thread stays mounted while other tabs are open, so a running stream and the
+              current report are never lost by visiting History / Settings. */}
+          <div className={activeTab === 'query' ? 'contents' : 'hidden'} aria-hidden={activeTab !== 'query'}>
             <ThreadView
               key={threadResetCounter}
               onCitationClick={handleCitationClick}
@@ -327,6 +334,7 @@ function AppShell() {
               activeCitations={activeCitations}
               isMockActive={isMockActive}
               pendingQuery={pendingQuery}
+              pendingFresh={pendingFresh}
               onPendingQueryConsumed={() => setPendingQuery(null)}
               onSourcesExpand={handleSourcesExpand}
               onToggleSidebar={handleOpenDrawer}
@@ -335,13 +343,17 @@ function AppShell() {
               onQueryErrorChange={setHasActiveError}
               onOpenShortcuts={() => setShowShortcutsModal(true)}
             />
+          </div>
+          {activeTab !== 'query' && (
+            <div key={activeTab} className="flex-1 flex flex-col min-h-0 animate-fade-slide">
+              <Suspense fallback={<div className="p-8 text-xs text-fg-muted">Loading…</div>}>
+                {activeTab === 'history' && <HistoryView onOpenQuery={handleOpenQuery} />}
+                {activeTab === 'collections' && <CollectionsView onOpenQuery={handleOpenQuery} />}
+                {activeTab === 'okf' && <OkfSpaceView />}
+                {activeTab === 'settings' && <SettingsView />}
+              </Suspense>
+            </div>
           )}
-          <Suspense fallback={<div className="p-8 font-mono text-xs text-[#71717A]">Loading workspace view...</div>}>
-            {activeTab === 'history' && <HistoryView onOpenQuery={handleOpenQuery} />}
-            {activeTab === 'collections' && <CollectionsView />}
-            {activeTab === 'okf' && <OkfSpaceView />}
-            {activeTab === 'settings' && <SettingsView />}
-          </Suspense>
         </main>
       </ErrorBoundary>
 
@@ -353,7 +365,7 @@ function AppShell() {
             onClick={handleCloseInspector}
             aria-hidden="true"
           />
-          <aside className="fixed inset-y-0 right-0 z-50 w-[88vw] max-w-sm lg:relative lg:w-96 h-full bg-[#111115] border-l border-white/[0.07] flex-shrink-0 right-sidebar-smooth overscroll-contain will-change-transform">
+          <aside className="fixed inset-y-0 right-0 z-50 w-[88vw] max-w-sm lg:relative lg:w-96 h-full bg-surface border-l border-line flex-shrink-0 right-sidebar-smooth overscroll-contain will-change-transform">
             <SourcePanel
               onClose={handleCloseInspector}
               activeQuery={hasQuery}
@@ -393,18 +405,18 @@ function AppShell() {
           onClick={() => setShowShortcutsModal(false)}
         >
           <div
-            className="w-full max-w-md p-5 bg-[#111115] border border-white/[0.10] rounded-[10px] shadow-2xl space-y-4 animate-fade-slide"
+            className="w-full max-w-md p-5 bg-surface border border-line-strong rounded-[10px] shadow-2xl space-y-4 animate-fade-slide"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.07]">
-              <div className="flex items-center gap-2 text-[13px] font-semibold text-[#EDEDED]">
-                <Keyboard size={15} className="text-[var(--aria-accent)]" />
+            <div className="flex items-center justify-between pb-2.5 border-b border-line">
+              <div className="flex items-center gap-2 text-[13px] font-semibold text-fg">
+                <Keyboard size={15} className="text-accent" />
                 <span>Keyboard Shortcuts</span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowShortcutsModal(false)}
-                className="p-1 text-[#8B8B8E] hover:text-[#EDEDED] rounded hover:bg-[#18181E] cursor-pointer"
+                className="p-1 text-fg-secondary hover:text-fg rounded hover:bg-elevated cursor-pointer"
                 aria-label="Close shortcuts"
               >
                 <X size={15} />
@@ -413,8 +425,8 @@ function AppShell() {
             <div className="space-y-2">
               {DESKTOP_SHORTCUTS.map((sc) => (
                 <div key={sc.keys} className="flex items-center justify-between text-[12px]">
-                  <span className="text-[#8B8B8E]">{sc.desc}</span>
-                  <kbd className="px-2 py-0.5 rounded bg-[#09090B] border border-white/[0.1] font-mono text-[11px] text-[#EDEDED]">
+                  <span className="text-fg-secondary">{sc.desc}</span>
+                  <kbd className="px-2 py-0.5 rounded bg-canvas border border-line-strong font-mono text-[11px] text-fg">
                     {sc.keys}
                   </kbd>
                 </div>
