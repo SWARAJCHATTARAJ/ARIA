@@ -31,7 +31,8 @@ from utils.api_security import (
 )
 
 # Initialize FastAPI
-app = FastAPI(title="ARIA API", version="2.0.0")
+APP_VERSION = "2.1.0"
+app = FastAPI(title="ARIA API", version=APP_VERSION)
 
 # Include routers
 app.include_router(export.router)
@@ -157,7 +158,7 @@ class DeleteAccountRequest(BaseModel):
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy", "version": "2.0.0"}
+    return {"status": "healthy", "version": APP_VERSION}
 
 @app.delete("/api/account")
 async def delete_account_endpoint(req: DeleteAccountRequest, request: Request):
