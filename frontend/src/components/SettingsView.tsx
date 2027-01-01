@@ -196,7 +196,7 @@ export default function SettingsView() {
     try {
       const backup = {
         exportedAt: new Date().toISOString(),
-        appVersion: '2.0.0',
+        appVersion: '2.1.0',
         settings: { ...settings, apiKeys: settings.apiKeys.map((k) => ({ ...k, key: '[REDACTED]' })) },
         history: getHistory(),
         collections: getCollections(),
@@ -1066,7 +1066,7 @@ export default function SettingsView() {
                     <div className="flex justify-between items-center pt-1 border-t border-line">
                       <span className="text-fg-secondary">App Build</span>
                       <span className="text-fg tabular-nums">
-                        ARIA v2.0.0 · {typeof __BUILD_HASH__ !== 'undefined' ? __BUILD_HASH__ : 'dev'} ({typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : 'latest'})
+                        ARIA v2.1.0 · {typeof __BUILD_HASH__ !== 'undefined' ? __BUILD_HASH__ : 'dev'} ({typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : 'latest'})
                       </span>
                     </div>
                   </div>

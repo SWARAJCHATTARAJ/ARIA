@@ -9,14 +9,14 @@ let commitHash = 'dev';
 try {
   commitHash = execSync('git rev-parse --short HEAD').toString().trim();
 } catch {
-  commitHash = process.env.GITHUB_SHA ? process.env.GITHUB_SHA.substring(0, 7) : '2.0.0';
+  commitHash = process.env.GITHUB_SHA ? process.env.GITHUB_SHA.substring(0, 7) : '2.1.0';
 }
 const buildDate = new Date().toISOString().split('T')[0];
 
 export default defineConfig({
   define: {
-    __APP_VERSION__: JSON.stringify('2.0.0'),
-    __BUILD_HASH__: JSON.stringify(commitHash || '2.0.0'),
+    __APP_VERSION__: JSON.stringify('2.1.0'),
+    __BUILD_HASH__: JSON.stringify(commitHash || '2.1.0'),
     __BUILD_DATE__: JSON.stringify(buildDate),
   },
   plugins: [
