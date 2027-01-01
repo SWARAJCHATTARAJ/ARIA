@@ -2,37 +2,32 @@
 
 <!-- HERO BANNER -->
 <br />
-<img src="frontend/public/aria-icon.svg" width="76" alt="ARIA Logo" />
-<h1>✦ ARIA</h1>
-<p><strong>Academic Research &amp; Intelligence Architecture — v2.0</strong></p>
+<img src="frontend/public/aria-icon.svg" width="72" alt="ARIA logo" />
+<h1>ARIA</h1>
+<p><strong>Research you can check, claim by claim.</strong></p>
 
 <p>
-  <em>Citation-verified synthesis, deterministic claim entailment, and publication-grade exports across Web, Windows, and Android.</em>
+  Academic Research &amp; Intelligence Architecture: citation-verified synthesis, sentence-level claim verification,<br />
+  and publication-grade exports across Web, Windows, and Android.
 </p>
 
 <p>
-  <a href="https://aria.swarajchattaraj.tech">
-    <img src="https://img.shields.io/badge/LIVE_WORKSPACE-aria.swarajchattaraj.tech-06B6D4?style=for-the-badge&logo=vercel&logoColor=white" alt="Live App" />
-  </a>
-  <a href="https://github.com/SWARAJCHATTARAJ/ARIA/actions/workflows/build-natives.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/SWARAJCHATTARAJ/ARIA/build-natives.yml?branch=main&style=for-the-badge&label=NATIVE_BUILDS&color=10B981" alt="Native Builds" />
-  </a>
-  <a href="https://github.com/SWARAJCHATTARAJ/ARIA/releases">
-    <img src="https://img.shields.io/badge/PLATFORMS-Web_%7C_Win_.exe_%7C_Android_.apk-0F172A?style=for-the-badge&labelColor=1E293B" alt="Platforms" />
-  </a>
+  <a href="https://aria.swarajchattaraj.tech"><img src="https://img.shields.io/badge/Open_the_app-aria.swarajchattaraj.tech-2A57C0?style=flat-square&labelColor=17181B" alt="Open the app" /></a>
+  <a href="https://github.com/SWARAJCHATTARAJ/ARIA/releases/latest"><img src="https://img.shields.io/github/v/release/SWARAJCHATTARAJ/ARIA?style=flat-square&label=Release&labelColor=17181B&color=2A57C0" alt="Latest release" /></a>
+  <a href="https://github.com/SWARAJCHATTARAJ/ARIA/actions/workflows/build-natives.yml"><img src="https://img.shields.io/github/actions/workflow/status/SWARAJCHATTARAJ/ARIA/build-natives.yml?branch=main&style=flat-square&label=Builds&labelColor=17181B" alt="Native builds" /></a>
+  <img src="https://img.shields.io/badge/Platforms-Web_·_Windows_·_Android-3F3F46?style=flat-square&labelColor=17181B" alt="Platforms" />
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/React_18-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 18" />
-  <img src="https://img.shields.io/badge/TypeScript_5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5" />
-  <img src="https://img.shields.io/badge/Tauri_v2-FFC131?style=flat-square&logo=tauri&logoColor=black" alt="Tauri v2" />
-  <img src="https://img.shields.io/badge/Capacitor_8-119EFF?style=flat-square&logo=capacitor&logoColor=white" alt="Capacitor 8" />
-  <img src="https://img.shields.io/badge/PyMuPDF-2563EB?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="PyMuPDF" />
-  <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
-  <img src="https://img.shields.io/badge/Azure_VM-0078D4?style=flat-square&logo=microsoftazure&logoColor=white" alt="Azure" />
+  <img src="https://img.shields.io/badge/FastAPI-1F2024?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/React_18-1F2024?style=flat-square&logo=react&logoColor=white" alt="React 18" />
+  <img src="https://img.shields.io/badge/TypeScript_5-1F2024?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/Tauri_v2-1F2024?style=flat-square&logo=tauri&logoColor=white" alt="Tauri v2" />
+  <img src="https://img.shields.io/badge/Capacitor_8-1F2024?style=flat-square&logo=capacitor&logoColor=white" alt="Capacitor 8" />
+  <img src="https://img.shields.io/badge/PyMuPDF-1F2024?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="PyMuPDF" />
+  <img src="https://img.shields.io/badge/Supabase-1F2024?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Azure_VM-1F2024?style=flat-square&logo=microsoftazure&logoColor=white" alt="Azure" />
 </p>
-
 <br />
 
 [Launch Web App](https://aria.swarajchattaraj.tech) · [Download Desktop & APK](https://github.com/SWARAJCHATTARAJ/ARIA/releases) · [Architecture](#architecture) · [Quick Start](#quick-start)
@@ -57,7 +52,7 @@ Most AI tools generate fluent answers first and treat accuracy as an afterthough
       <td align="center" width="34%">
         <img src="docs/assets/workspace-mobile.png" alt="ARIA Android App" />
         <br />
-        <sub><b>Native Android (.apk)</b> — Obsidian UI &amp; direct Downloads/ARIA export</sub>
+        <sub><b>Native Android (.apk)</b> — Ink theme &amp; direct Downloads/ARIA export</sub>
       </td>
     </tr>
   </table>
@@ -66,6 +61,15 @@ Most AI tools generate fluent answers first and treat accuracy as an afterthough
 
 ---
 
+## What's New in v2.1
+
+- **A calmer, editorial interface** — New Ink, Lab, Graphite, and Paper themes on a single token system, serif headlines, a redesigned sign-in, and consistent 200 ms motion throughout.
+- **Research library** — Your open thread survives reloads and app restarts; every finished report is saved with its sources and reopens instantly, even offline, from History, Collections, or the home screen.
+- **Searchable History** — Grouped by day, with one-click re-run for fresh sources.
+- **Reliability fixes** — Switching to History or Settings no longer interrupts a running answer; follow-up suggestions are now always grammatical and self-contained.
+- **Offline-ready native apps** — Fonts are bundled, so the Windows and Android apps render correctly without network access.
+
+---
 ## Core Capabilities
 
 | Capability | What It Does |
@@ -282,10 +286,10 @@ Built &amp; maintained by **[Swaraj Chattaraj](https://github.com/SWARAJCHATTARA
 
 <p>
   <a href="https://aria.swarajchattaraj.tech">
-    <img src="https://img.shields.io/badge/Website-aria.swarajchattaraj.tech-06B6D4?style=flat-square&logo=googlechrome&logoColor=white" alt="Website" />
+    <img src="https://img.shields.io/badge/Website-aria.swarajchattaraj.tech-2A57C0?style=flat-square&labelColor=17181B" alt="Website" />
   </a>
   <a href="https://github.com/SWARAJCHATTARAJ">
-    <img src="https://img.shields.io/badge/GitHub-@SWARAJCHATTARAJ-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" />
+    <img src="https://img.shields.io/badge/GitHub-@SWARAJCHATTARAJ-3F3F46?style=flat-square&logo=github&logoColor=white&labelColor=17181B" alt="GitHub" />
   </a>
 </p>
 
