@@ -60,7 +60,7 @@ export default function Sidebar({
                 ARIA
               </span>
               <span className="text-[11px] text-fg-muted font-sans tabular-nums">
-                v2.0
+                v{__APP_VERSION__}
               </span>
             </div>
           ) : (

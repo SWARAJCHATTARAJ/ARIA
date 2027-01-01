@@ -50,7 +50,7 @@ const SECTIONS: Array<{ id: SettingsSectionId; label: string; shortLabel: string
   { id: 'research', label: 'Research & Verification', shortLabel: 'Research', icon: ShieldCheck },
   { id: 'reading', label: 'Reading & Experience', shortLabel: 'Reading', icon: BookOpen },
   { id: 'export', label: 'Export & Native Files', shortLabel: 'Export', icon: FileText },
-  { id: 'account', label: 'Account, Privacy & Diagnostics', shortLabel: 'Account', icon: UserCheck },
+  { id: 'account', label: 'Account & Privacy', shortLabel: 'Account', icon: UserCheck },
 ];
 
 const RESEARCH_DOMAINS = [
@@ -196,7 +196,7 @@ export default function SettingsView() {
     try {
       const backup = {
         exportedAt: new Date().toISOString(),
-        appVersion: '2.1.0',
+        appVersion: __APP_VERSION__,
         settings: { ...settings, apiKeys: settings.apiKeys.map((k) => ({ ...k, key: '[REDACTED]' })) },
         history: getHistory(),
         collections: getCollections(),
@@ -1066,7 +1066,7 @@ export default function SettingsView() {
                     <div className="flex justify-between items-center pt-1 border-t border-line">
                       <span className="text-fg-secondary">App Build</span>
                       <span className="text-fg tabular-nums">
-                        ARIA v2.1.0 · {typeof __BUILD_HASH__ !== 'undefined' ? __BUILD_HASH__ : 'dev'} ({typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : 'latest'})
+                        ARIA v{__APP_VERSION__} · {typeof __BUILD_HASH__ !== 'undefined' ? __BUILD_HASH__ : 'dev'} ({typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : 'latest'})
                       </span>
                     </div>
                   </div>

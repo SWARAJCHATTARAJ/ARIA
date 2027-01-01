@@ -276,19 +276,19 @@ def clean_figure_title(
 
 def get_figure_attribution(title: str, desc: str, fn: str) -> str:
     """
-    Returns 'Wikimedia Commons' by default. Only appends 'Scientific Diagram'
-    if the figure is actually a diagram, chart, schematic, pathway, or illustration.
+    Names the actual Commons file so readers can find it, e.g.
+    'Wikimedia Commons, "Transformer full architecture"'. Falls back to 'Wikimedia Commons'.
     """
-    combined = f"{title} {desc} {fn}".lower()
-    is_diagram = any(k in combined for k in (
-        "diagram", "schematic", "chart", "flowchart", "architecture",
-        "illustration", "pathway", "cycle", "formula", "anatomy",
-        "micrograph", "histology", "cross-section", "cross section",
-        "spectrogram", "plot", "circuit", "model"
-    ))
-    if is_diagram:
-        return "Wikimedia Commons / Scientific Diagram"
-    return "Wikimedia Commons"
+    name = str(fn or "").strip()
+    name = re.sub(r'^(?:File|Image):', '', name, flags=re.I)
+    name = re.sub(r'\.(?:svg|png|jpe?g|gif|tiff?|webp)$', '', name, flags=re.I)
+    name = re.sub(r'[_]+', ' ', name)
+    name = re.sub(r'\s+', ' ', name).strip(" -,.")
+    if not name or len(name) < 3:
+        return "Wikimedia Commons"
+    if len(name) > 70:
+        name = name[:70].rsplit(" ", 1)[0] + "…"
+    return f'Wikimedia Commons, "{name}"'
 
 
 def _score_image_candidate(filename: str, desc: str, keywords: List[str]) -> float:

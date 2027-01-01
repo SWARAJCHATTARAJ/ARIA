@@ -310,6 +310,13 @@ h1, h2, h3, h4, .heading-tight {
   border-bottom: 1.5px dotted rgba(245, 158, 11, 0.52);
   padding-bottom: 0.5px;
 }
+/* Claims the audit could not ground in their sources are always marked, lens or not */
+.claim-unsupported {
+  text-decoration: underline wavy rgba(239, 68, 68, 0.7);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: help;
+}
 
 /* Focus / Manuscript Mode 2px hairline progress bar driven via transform scaleX */
 .focus-progress-track {

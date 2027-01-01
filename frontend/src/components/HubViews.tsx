@@ -12,6 +12,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { API_BASE_URL } from '../services/config';
+import { toPlainPreview } from '../utils/text';
 import { useAuth } from '../context/AuthContext';
 import { OkfGraphData } from '../types';
 import {
@@ -193,7 +194,7 @@ export function HistoryView({ onOpenQuery }: { onOpenQuery?: OpenQuery }) {
                           title={saved ? 'Open saved report' : 'Run this research again'}
                         >
                           <p className="text-[14px] text-fg font-medium truncate">{h.query}</p>
-                          {h.snippet && <p className="text-[12.5px] text-fg-secondary mt-1 line-clamp-2 leading-relaxed">{h.snippet}</p>}
+                          {h.snippet && <p className="text-[12.5px] text-fg-secondary mt-1 line-clamp-2 leading-relaxed">{toPlainPreview(h.snippet)}</p>}
                           <div className="flex items-center gap-3 mt-2 text-[11.5px] text-fg-muted">
                             <span className="tabular-nums" title={new Date(h.timestamp).toLocaleString()}>
                               {relativeTime(h.timestamp)}
