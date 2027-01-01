@@ -37,6 +37,7 @@ import SelectionPopover from './SelectionPopover';
 import { DomainPicker } from './ui/DomainPicker';
 import { saveOrDownloadFile, showDownloadToast } from '../utils/nativeDownload';
 import { streamQuery } from '../services/sseClient';
+import { toPlainPreview, exportBaseName } from '../utils/text';
 import {
   Citation,
   Message,
@@ -710,6 +711,28 @@ function EvidenceConsensusGauge({
   );
 }
 
+function UnverifiedClaimsNotice({ telemetry }: { telemetry?: MessageTelemetry }) {
+  const claims = (telemetry?.audit?.claims || []).filter(
+    (c): c is AuditClaim => typeof c === 'object' && c !== null
+  );
+  const unsupported = claims.filter((c) => c.status === 'unsupported').length;
+  if (unsupported === 0) return null;
+  return (
+    <div
+      role="note"
+      className="flex items-start gap-2 px-3 py-2 rounded-[7px] border border-red-500/25 bg-red-500/[0.06] text-[12px] leading-[1.5] text-fg-secondary"
+    >
+      <AlertCircle size={14} className="shrink-0 mt-[2px] text-red-400" />
+      <span>
+        <span className="font-medium text-fg">
+          {unsupported} of {claims.length} {claims.length === 1 ? 'claim' : 'claims'} could not be verified
+        </span>{' '}
+        against the cited sources. {unsupported === 1 ? 'It is' : 'They are'} underlined in red below. Check the
+        Audit tab before relying on {unsupported === 1 ? 'it' : 'them'}.
+      </span>
+    </div>
+  );
+}
 
 interface MessageItemProps {
   msg: Message;
@@ -813,6 +836,9 @@ const MessageItem = React.memo(
           {!msg.isStreaming && msg.content && (
             <EvidenceConsensusGauge telemetry={msg.telemetry} citationsCount={(msg.citations || []).length} />
           )}
+
+          {/* Honest caveat: claims the audit could not ground in their sources */}
+          {!msg.isStreaming && msg.content && <UnverifiedClaimsNotice telemetry={msg.telemetry} />}
 
           {/* Markdown Content */}
           <div className="text-[15px] text-fg dark:text-fg leading-[1.7]">
@@ -1172,7 +1198,7 @@ export default function ThreadView({
         pdf_style: settings.pdfLayoutStyle,
       };
       const blob = await exportPdfApi(payload, 90000, accessToken || undefined);
-      const safeQuery = (msg.query || 'aria-research-paper').trim().slice(0, 32).replace(/[^a-zA-Z0-9_-]/g, '_');
+      const safeQuery = exportBaseName(msg.query, 'aria-research-paper');
       await saveOrDownloadFile(blob, `${safeQuery}.pdf`, 'application/pdf', {
         autoOpen: settings.autoOpenAfterExport,
       });
@@ -1758,11 +1784,7 @@ export default function ThreadView({
               try {
                 addHistoryEntry({
                   query: lastQueryRef.current,
-                  snippet: finalContentRef.current
-                    .replace(/[#*`>\[\]]/g, ' ')
-                    .replace(/\s+/g, ' ')
-                    .trim()
-                    .slice(0, 220),
+                  snippet: toPlainPreview(finalContentRef.current),
                   confidence: finalConfidenceRef.current,
                 });
                 const verifiedCount = (currentTelemetry.audit?.claims || []).filter(
@@ -1880,7 +1902,7 @@ export default function ThreadView({
       setIsExportingBib((prev) => ({ ...prev, [msgKey]: true }));
       const bibContent = exportAllBibtex(citations);
       const blob = new Blob([bibContent], { type: 'text/plain;charset=utf-8' });
-      const safeQuery = msg?.query ? msg.query.trim().slice(0, 32).replace(/[^a-zA-Z0-9_-]/g, '_') : 'aria-citations';
+      const safeQuery = exportBaseName(msg?.query, 'aria-citations');
       await saveOrDownloadFile(blob, `${safeQuery}.bib`, 'text/plain', {
         autoOpen: settings.autoOpenAfterExport,
       });
@@ -1905,7 +1927,7 @@ export default function ThreadView({
         content: msg?.content || '',
         citations,
       });
-      const safeQuery = msg?.query ? msg.query.trim().slice(0, 32).replace(/[^a-zA-Z0-9_-]/g, '_') : 'aria-article';
+      const safeQuery = exportBaseName(msg?.query, 'aria-article');
       await saveOrDownloadFile(new Blob([texContent], { type: 'application/x-tex;charset=utf-8' }), `${safeQuery}.tex`, 'application/x-tex', {
         autoOpen: settings.autoOpenAfterExport,
       });
@@ -1926,7 +1948,7 @@ export default function ThreadView({
     try {
       setIsExportingRis((prev) => ({ ...prev, [msgKey]: true }));
       const risContent = exportAllRis(citations);
-      const safeQuery = msg?.query ? msg.query.trim().slice(0, 32).replace(/[^a-zA-Z0-9_-]/g, '_') : 'aria-citations';
+      const safeQuery = exportBaseName(msg?.query, 'aria-citations');
       await saveOrDownloadFile(new Blob([risContent], { type: 'application/x-research-info-systems;charset=utf-8' }), `${safeQuery}.ris`, 'application/x-research-info-systems', {
         autoOpen: settings.autoOpenAfterExport,
       });
@@ -1949,7 +1971,7 @@ export default function ThreadView({
       if (!blob || blob.size === 0) {
         throw new Error('Empty markdown content');
       }
-      const safeQuery = (msg.query || 'aria-synthesis').trim().slice(0, 32).replace(/[^a-zA-Z0-9_-]/g, '_');
+      const safeQuery = exportBaseName(msg.query, 'aria-synthesis');
       await saveOrDownloadFile(blob, `${safeQuery}.md`, 'text/markdown', {
         autoOpen: settings.autoOpenAfterExport,
       });
@@ -2082,8 +2104,11 @@ export default function ThreadView({
       {!isFocusMode && (
         <div className="hidden md:flex px-6 py-3 border-b border-line justify-between items-center bg-canvas shrink-0">
           <div className="flex items-center gap-3">
-            <span className="text-[13px] font-medium text-fg font-sans tracking-[-0.01em]">
-              ARIA Workspace
+            <span
+              className="text-[13px] font-medium text-fg font-sans tracking-[-0.01em] truncate max-w-[42ch]"
+              title={latestAriaMsg?.query || undefined}
+            >
+              {latestAriaMsg?.query || 'New research'}
             </span>
             {isMockActive && (
               <span className="text-[10px] px-2 py-0.5 rounded-[4px] bg-surface border border-accent text-accent">
@@ -2107,16 +2132,17 @@ export default function ThreadView({
             <button
               type="button"
               onClick={() => setShowVerificationLens((v) => !v)}
-              className={`p-1.5 rounded-[6px] transition-ui cursor-pointer active:scale-[0.98] border ${
+              className={`px-2 py-1 rounded-[6px] text-[11px] inline-flex items-center gap-1.5 transition-ui cursor-pointer active:scale-[0.98] border ${
                 showVerificationLens
                   ? 'text-accent bg-elevated border-accent/35'
                   : 'text-fg-secondary hover:text-fg hover:bg-surface border-transparent'
               }`}
-              title="Toggle Optical Verification Lens (sentence-level entailment underlines)"
-              aria-label="Toggle Optical Verification Lens"
+              title="Underline every claim by how well its sources support it"
+              aria-label="Highlight claims by verification status"
               aria-pressed={showVerificationLens}
             >
-              <Microscope size={15} />
+              <Microscope size={13} />
+              <span>Highlight claims</span>
             </button>
 
             {onOpenShortcuts && (
@@ -2293,7 +2319,7 @@ export default function ThreadView({
 
                 <div className="flex items-center gap-2 ml-auto">
                   <span className="hidden md:inline text-[11px] text-fg-muted dark:text-fg-muted">
-                    / focus · ? shortcuts
+                    Enter to search · Shift+Enter new line
                   </span>
                   <SearchSubmitButton
                     disabled={!emptyInput.trim() || isLoading}

@@ -133,8 +133,10 @@ def is_complex_latex_block(expr: str) -> bool:
     if not expr:
         return False
     patterns = [
-        r'\\frac', r'\\int', r'\\sqrt', r'\\sum', r'\\prod', r'\\iint', r'\\oint',
-        r'\\partial', r'\\alpha', r'\\beta', r'\\gamma', r'\\theta', r'\\lambda'
+        r'\\frac', r'\\dfrac', r'\\tfrac', r'\\int', r'\\sqrt', r'\\sum', r'\\prod', r'\\iint', r'\\oint',
+        r'\\partial', r'\\alpha', r'\\beta', r'\\gamma', r'\\theta', r'\\lambda', r'\\operatorname',
+        r'\\mathrm', r'\\mathbb', r'\\mathcal', r'\\top', r'\\mid', r'\\nabla', r'\\log', r'\\exp', r'\\sigma',
+        r'\^\{', r'_\{'
     ]
     return any(re.search(p, expr) for p in patterns)
 
@@ -153,6 +155,18 @@ def render_latex_to_png(expr: str, dpi: int = 300) -> Optional[bytes]:
 
     if not clean:
         return None
+
+    # Adapt common LaTeX to matplotlib mathtext, which lacks several AMS macros
+    clean = re.sub(r'\\operatorname\*?\{([^{}]*)\}', r'\\mathrm{\1}', clean)
+    clean = re.sub(r'\\(?:text|textrm|mbox)\{([^{}]*)\}', lambda m: r'\mathrm{' + m.group(1).replace(' ', r'\ ') + '}', clean)
+    clean = re.sub(r'\\(?:dfrac|tfrac|cfrac)\b', r'\\frac', clean)
+    clean = re.sub(r'\\(?:boldsymbol|bm)\{', r'\\mathbf{', clean)
+    clean = re.sub(r'\\[!]', '', clean)
+    clean = re.sub(r'\\(?:displaystyle|textstyle|limits|nolimits)\b', '', clean)
+    clean = re.sub(r'\\(?:begin|end)\{(?:aligned|align\*?|equation\*?|split|gathered)\}', '', clean)
+    clean = clean.replace('&', '').replace('\\\\', r'\quad ')
+    clean = clean.replace(r'\lVert', r'\Vert').replace(r'\rVert', r'\Vert')
+    clean = re.sub(r'\\(?:argmax|argmin|softmax)\b', lambda m: r'\mathrm{' + m.group(0)[1:] + '}', clean)
 
     import matplotlib
     matplotlib.use('Agg')
@@ -230,6 +244,38 @@ def sanitize_academic_text(text: str) -> str:
     for k, v in _QUOTES.items():
         s = s.replace(k, v)
 
+    # 1b. LaTeX spacing, font and operator-name macros that would otherwise leak as words
+    #     ("operatornamesoftmax!", "sum", "mid"). Unwrap macro{content} innermost-first.
+    s = re.sub(r'\\[!,;:> ]', ' ', s)
+    s = re.sub(r'\\q?quad\b', ' ', s)
+    s = re.sub(r'\\(?:dfrac|tfrac|cfrac)\b', r'\\frac', s)
+    _bb = {'R': 'ℝ', 'N': 'ℕ', 'Z': 'ℤ', 'Q': 'ℚ', 'C': 'ℂ', 'E': '𝔼', 'P': 'ℙ'}
+    s = re.sub(r'\\mathbb\{([A-Z])\}', lambda m: _bb.get(m.group(1), m.group(1)), s)
+    _accents = {'hat': '\u0302', 'bar': '\u0304', 'tilde': '\u0303', 'vec': '\u20d7', 'dot': '\u0307'}
+    s = re.sub(r'\\(hat|bar|tilde|vec|dot)\{([^{}])\}', lambda m: m.group(2) + _accents[m.group(1)], s)
+    s = re.sub(r'\\(hat|bar|tilde|vec|dot)\s+([A-Za-z])\b', lambda m: m.group(2) + _accents[m.group(1)], s)
+    for _ in range(4):
+        prev = s
+        s = re.sub(r'\\(?:operatorname\*?|mathrm|mathit|mathsf|mathtt|textrm|textit|textbf|text|mbox|boldsymbol|bm|hat|bar|tilde|vec|overline|underline|widehat|widetilde)\{([^{}]*)\}', r'\1', s)
+        s = re.sub(r'\\frac\{([^{}]*)\}\{([^{}]*)\}', r'(\1)/(\2)', s)
+        s = re.sub(r'\\sqrt\{([^{}]*)\}', r'√(\1)', s)
+        if s == prev:
+            break
+    s = re.sub(r'\((\w)\)/\((\w)\)', r'\1/\2', s)
+    s = re.sub(r'\^\{?\\top\}?', 'ᵀ', s)
+    s = re.sub(r'\\top\b', 'ᵀ', s)
+    _ops = {
+        'sum': '∑', 'prod': '∏', 'int': '∫', 'oint': '∮', 'mid': ' | ', 'vert': '|', 'lVert': '‖', 'rVert': '‖',
+        'Vert': '‖', 'langle': '⟨', 'rangle': '⟩', 'forall': '∀', 'exists': '∃', 'propto': '∝', 'equiv': '≡',
+        'odot': '⊙', 'otimes': '⊗', 'oplus': '⊕', 'ast': '∗', 'star': '⋆', 'cup': '∪', 'cap': '∩',
+        'emptyset': '∅', 'neg': '¬', 'wedge': '∧', 'vee': '∨', 'mapsto': '↦', 'leftrightarrow': '↔',
+        'gg': '≫', 'll': '≪', 'simeq': '≃', 'cong': '≅', 'perp': '⊥', 'angle': '∠', 'hbar': 'ħ',
+        'arg': 'arg', 'argmax': 'argmax', 'argmin': 'argmin', 'softmax': 'softmax', 'sin': 'sin', 'cos': 'cos',
+        'tan': 'tan', 'tanh': 'tanh', 'sigmoid': 'sigmoid', 'lim': 'lim', 'sup': 'sup', 'inf': 'inf', 'Pr': 'Pr',
+    }
+    s = re.sub(r'\\(' + '|'.join(sorted(_ops, key=len, reverse=True)) + r')(?![A-Za-z])', lambda m: _ops[m.group(1)], s)
+    s = s.replace('\\|', '‖')
+
     # Normalize em-dashes with clean spacing so words don't collide
     s = s.replace("\u2014", " — ").replace("\u2015", " — ")
     s = re.sub(r'\s*—\s*', ' — ', s)
@@ -300,6 +346,8 @@ def sanitize_academic_text(text: str) -> str:
     s = re.sub(r'([A-Za-z0-9])\^([0-9a-zA-Z+-]+)\b', lambda m: f"{m.group(1)}{_to_sup(m.group(2))}", s)
     s = re.sub(r'([A-Za-z0-9])\\?\_([0-9a-zA-Z]+)\b', lambda m: f"{m.group(1)}{_to_sub(m.group(2))}", s)
     s = re.sub(r'\\?\_([0-9a-zA-Z]+)\b', lambda m: _to_sub(m.group(1)), s)
+    # Subscripted Greek letters have no Unicode subscript form: p_\theta reads as pθ
+    s = re.sub(r'(?<=\w)\\?_(?=[α-ωΑ-Ωϑϕ])', '', s)
 
     # 7. Strip delimiters and macros
     s = re.sub(r'\\(?:left|right|Big|big|Bigg|bigg)[lrm]?\b\s*', '', s)
@@ -387,8 +435,9 @@ def generate_academic_paper_title(query: str, canonical_topic: Optional[str] = N
     Generates a formal, domain-appropriate academic working-paper title preserving all uppercase
     acronyms without forcing CS/engineering subtitles onto humanities, geography, or general topics.
     """
+    query = clean_query_text(query)
     if canonical_topic and len(canonical_topic.strip()) >= 5:
-        raw = canonical_topic.strip()
+        raw = clean_query_text(canonical_topic)
     else:
         raw = query.strip()
         for pfx in ("what is the", "what are the", "what is a", "what is an", "what is", "what are",
@@ -400,8 +449,10 @@ def generate_academic_paper_title(query: str, canonical_topic: Optional[str] = N
     clean_acronym = re.sub(r'[^\w]', '', raw).upper()
     if clean_acronym in UPPERCASE_ACRONYMS:
         formal_name = UPPERCASE_ACRONYMS[clean_acronym]
-        if clean_acronym in ("DSA", "RAG", "OS", "DBMS", "CPU", "ML", "AI", "LLM", "LLMS", "NLP", "BERT", "GAN", "GANS", "QAOA", "BFT", "PBFT"):
+        if clean_acronym in ("DSA", "DBMS", "QAOA", "BFT", "PBFT"):
             return f"{formal_name}: Formal Foundations, Algorithmic Complexity, and Empirical Analysis"
+        if clean_acronym in ("RAG", "OS", "CPU", "ML", "AI", "LLM", "LLMS", "NLP", "BERT", "GAN", "GANS"):
+            return f"{formal_name}: Foundations, Methods, and Empirical Evidence"
         return f"{formal_name}: Structural Mechanisms, Quantitative Properties, and Empirical Analysis"
 
     words = raw.split()
@@ -418,14 +469,70 @@ def generate_academic_paper_title(query: str, canonical_topic: Optional[str] = N
         "medicine_clinical": ": Mechanisms, Pathophysiology, and Clinical Evidence Synthesis",
         "geography_history_social": ": Geography, Historical Trajectory, Institutions, and Socioeconomic Profile",
     }
+    is_comparative = bool(re.search(r'\b(?:vs\.?|versus|compare[sd]?|comparison|comparing|difference between|differences between)\b', query, re.I))
     if len(words) <= 2:
         title += _SUBTITLE_BY_DISCIPLINE.get(
-            disc, ": Foundational Overview, Empirical Mechanisms, and Comparative Analysis"
+            disc, ": Foundational Overview, Mechanisms, and Verified Evidence"
         )
     elif ":" not in title and not any(k in title.lower() for k in ("analysis", "synthesis", "review", "properties", "mechanisms", "principles", "overview", "foundations")):
-        title += ": Synthesis and Comparative Analysis"
+        title += ": A Comparative Evidence Review" if is_comparative else ": A Verified Evidence Review"
 
     return title
+
+
+def _claim_key(text: str) -> str:
+    """Normalized comparison key for a claim or sentence: no citations, markup or punctuation."""
+    t = re.sub(r'\[+c:\d+\]+|【+c:\d+】+|\[\d+(?:\s*[,–-]\s*\d+)*\]', ' ', str(text or ""))
+    t = re.sub(r'[*_`$\\{}]', ' ', t)
+    t = re.sub(r'[^a-z0-9%. ]+', ' ', t.lower())
+    t = re.sub(r'(?<!\d)\.|\.(?!\d)', ' ', t)
+    return " ".join(t.split())
+
+
+def _keys_match(claim_key: str, text_key: str) -> bool:
+    if not claim_key or not text_key:
+        return False
+    if claim_key in text_key or (len(text_key) >= 20 and text_key in claim_key):
+        return True
+    a, b = set(claim_key.split()), set(text_key.split())
+    if len(a) < 4 or len(b) < 4:
+        return False
+    return len(a & b) / max(1, min(len(a), len(b))) >= 0.75
+
+
+def clean_figure_caption(text: str) -> str:
+    """
+    Turns chatty image descriptions into caption style: drops 'It shows' / 'This image depicts'
+    style openers, HTML remnants and file-name noise, and keeps at most two sentences.
+    """
+    t = re.sub(r'<[^>]+>', ' ', str(text or ""))
+    t = re.sub(r'\s+', ' ', t).strip()
+    opener = re.compile(
+        r'^(?:it|this|the)\s+(?:image|figure|picture|photo(?:graph)?|diagram|illustration|file|graphic)?\s*'
+        r'(?:shows?|depicts?|illustrates?|displays?|presents?|is\s+showing|represents?)\s*:?\s*',
+        re.I,
+    )
+    t = opener.sub('', t)
+    t = re.sub(r'\b(?:It|This)\s+(?:shows?|depicts?|illustrates?)\s+', '', t)
+    t = re.sub(r'\.(?:svg|png|jpe?g|gif)\b', '', t, flags=re.I)
+    sentences = re.split(r'(?<=[.!?])\s+', t)
+    t = " ".join(sentences[:2]).strip()
+    if t and t[0].islower():
+        t = t[0].upper() + t[1:]
+    if t and t[-1] not in ".!?":
+        t += "."
+    return t
+
+
+def clean_query_text(text: str) -> str:
+    """
+    Removes chat-style command prefixes that are not part of the research topic, such as
+    '/focus on LLM' -> 'LLM' or 'focus on: transformers' -> 'transformers'.
+    """
+    t = (text or "").strip()
+    t = re.sub(r'^/[A-Za-z-]+\s*(?:on\s+|:\s*)?', '', t)
+    t = re.sub(r'^(?:please\s+)?(?:focus\s+on|tell\s+me\s+about|research|look\s+into|deep\s*dive\s+(?:into|on))\s*:?\s+', '', t, flags=re.I)
+    return t.strip() or (text or "").strip()
 
 def short_domain(url: Optional[str]) -> str:
     """Extracts a readable short domain from a URL for clean inline display."""
@@ -487,9 +594,17 @@ def _parse_rich_runs(text: str) -> List[Tuple[str, str]]:
 
     words: List[Tuple[str, str]] = []
     for txt, fontname in segments:
-        for w in re.split(r'\s+', txt):
-            if w:
-                words.append((w, fontname))
+        glued = bool(txt) and not txt[0].isspace()
+        for i, w in enumerate(re.split(r'\s+', txt)):
+            if not w:
+                continue
+            # Punctuation right after a bold/italic run ("**term**, which") belongs to that word,
+            # otherwise it is drawn as a separate word with a space before it
+            if i == 0 and glued and words and re.fullmatch(r'[,.;:!?)\]%”’]+', w):
+                prev_w, prev_f = words[-1]
+                words[-1] = (prev_w + w, prev_f)
+                continue
+            words.append((w, fontname))
     return words
 
 def _wrap_rich_runs(words: List[Tuple[str, str]], max_w: float, fontsize: float) -> List[List[Tuple[str, str]]]:
@@ -692,7 +807,7 @@ class AcademicTwoColumnPaper:
         self.pdf_style = "executive" if str(pdf_style).lower() == "executive" else "academic"
         self.figures = figures or []
         self.chart = chart
-        self.query = sanitize_academic_text((query or "Research Overview").strip())
+        self.query = sanitize_academic_text(clean_query_text(query or "Research Overview"))
         self.canonical_topic = sanitize_academic_text(canonical_topic or "")
         self.academic_title = generate_academic_paper_title(self.query, self.canonical_topic)
         if claims:
@@ -760,6 +875,17 @@ class AcademicTwoColumnPaper:
             new_cids = [self.old_to_new[i] for i in old_cids if i in self.old_to_new]
             c_copy["renumbered_citations"] = new_cids
             self.claims.append(c_copy)
+
+        # A reference is labelled [Verified] only if it grounds at least one fully supported claim
+        self.verified_source_nums = {
+            n for c in self.claims if c.get("status") == "supported" for n in (c.get("renumbered_citations") or [])
+        }
+        # Normalized texts of claims the audit could not ground, used to flag them in the body
+        self.unsupported_claim_keys = [
+            k for k in (_claim_key(c.get("text", "")) for c in self.claims if c.get("status") == "unsupported")
+            if len(k) >= 20
+        ]
+        self.unverified_marked = 0
 
         # Dimensions (A4 Editorial Academic Journal / Working-Paper Layout)
         self.PAGE_W = 595.0
@@ -1023,26 +1149,43 @@ class AcademicTwoColumnPaper:
                 f"properties and empirical mechanisms governing {self.academic_title.split(':')[0]}."
             )
 
+        n_unsupported = sum(1 for c in self.claims if c.get("status") == "unsupported")
         claim_noun = "claim" if total_claims == 1 else "claims"
-        part_noun = "claim" if len(partial_claims) == 1 else "claims"
-        
-        coverage_sentence = (
-            f"Verbatim evidence matching and entity coverage verification across the multi-tier retrieval architecture "
-            f"verified {len(supported_claims)} of {total_claims} detected factual {claim_noun} "
-            f"({verified_ratio:.0f}% verified) with {len(partial_claims)} partially supported {part_noun}, "
-            f"yielding an overall verification audit confidence of {self.conf_pct}."
-        )
+        sup_verb = "was" if n_supported == 1 else "were"
 
-        is_all_peer_reviewed = bool(self.cited_sources) and all(
-            s.get("review_status") == "peer_reviewed" or s.get("source_type") in ("openalex_journal", "crossref_peer_reviewed")
-            for s in self.cited_sources
-        )
-        if is_all_peer_reviewed:
-            close = "All empirical assertions are deterministically checked with exact evidence grounding against cited peer-reviewed sources."
+        if total_claims:
+            coverage_sentence = (
+                f"Of {total_claims} factual {claim_noun} detected, {n_supported} {sup_verb} fully supported by the cited "
+                f"evidence and {n_partial} partially supported ({verified_ratio:.0f}% fully verified; "
+                f"audit confidence {self.conf_pct})."
+            )
         else:
-            close = "All empirical assertions are deterministically checked with evidence grounding against cited primary and scholarly sources (Wikipedia, arXiv, OpenAlex)."
+            coverage_sentence = "No discrete factual claims were extracted for sentence-level audit."
 
-        return f"This paper presents an autonomous verification analysis of {self.academic_title.split(':')[0]}. {coverage_sentence} {findings} {close}"
+        # Name only the kinds of sources that are actually cited
+        kinds: List[str] = []
+        for s in self.cited_sources:
+            blob = " ".join(str(s.get(k) or "") for k in ("source", "venue", "url", "source_type", "title")).lower()
+            for needle, label in (("wikipedia", "Wikipedia"), ("arxiv", "arXiv"), ("openalex", "OpenAlex"),
+                                  ("crossref", "Crossref"), ("pubmed", "PubMed"), ("semantic", "Semantic Scholar"),
+                                  ("doi.org", "DOI-indexed journals")):
+                if needle in blob and label not in kinds:
+                    kinds.append(label)
+        n_cited = len(self.cited_sources)
+        src_desc = f"{n_cited} cited {'source' if n_cited == 1 else 'sources'}"
+        if kinds:
+            src_desc += f" ({', '.join(kinds)})"
+        close = (
+            f"Each claim was checked against passages from the {src_desc} using quote matching, "
+            f"number and entity checks, and an entailment judge."
+        )
+        if n_unsupported:
+            close += (
+                f" {n_unsupported} {'claim' if n_unsupported == 1 else 'claims'} could not be grounded in the evidence "
+                f"and {'is' if n_unsupported == 1 else 'are'} marked [Unverified] in the text."
+            )
+
+        return f"This paper presents an evidence-audited synthesis of {self.academic_title.split(':')[0]}. {coverage_sentence} {findings} {close}"
 
     def build_index_terms(self) -> List[str]:
         boilerplate_stops = {
@@ -1061,63 +1204,146 @@ class AcademicTwoColumnPaper:
             "future", "modern", "novel", "department", "intelligence", "engine", "coverage",
             "audited", "entailment"
         }
-        seen: List[str] = []
+        stops = boilerplate_stops | {
+            "focus", "large", "model", "models", "method", "methods", "system", "systems", "approach",
+            "approaches", "result", "results", "example", "examples", "type", "types", "key", "core",
+            "general", "main", "important", "different", "various", "several", "other", "new", "also",
+        }
+        terms: List[str] = []
+        keys: List[str] = []
 
-        def add_term(t: str):
-            t_clean = t.strip()
-            t_lower = t_clean.lower()
-            if t_lower in boilerplate_stops:
+        def norm_key(t: str) -> str:
+            ws = []
+            for w in re.findall(r'[a-z0-9]+', t.lower()):
+                if len(w) > 4 and w.endswith("ies"):
+                    w = w[:-3] + "y"
+                elif len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
+                    w = w[:-1]
+                ws.append(w)
+            return " ".join(ws)
+
+        def add_term(t: str) -> None:
+            t = re.sub(r'\s+', ' ', strip_markdown(sanitize_academic_text(t or ""))).strip(" .,:;-–—()[]\"'")
+            t = re.sub(r'\[\d+\]', '', t).strip()
+            if not t or len(t) > 48:
                 return
-            if t_clean.isupper() and len(t_clean) >= 2:
-                key = t_clean
-            elif len(t_clean) >= 4 and t_lower not in boilerplate_stops:
-                key = t_lower
-            else:
+            words = t.split()
+            if not (1 <= len(words) <= 4):
                 return
-            if key.lower() not in [x.lower() for x in seen]:
-                seen.append(key)
+            if len(words) == 1:
+                w = words[0]
+                if w.lower() in stops:
+                    return
+                if not (w.isupper() and 2 <= len(w) <= 8) and len(w) < 5:
+                    return
+            if all(w.lower() in stops for w in words):
+                return
+            if words[0].lower() in {"the", "a", "an", "and", "of", "in", "on", "for", "with", "to"}:
+                return
+            k = norm_key(t)
+            if not k:
+                return
+            for i, existing in enumerate(keys):
+                if k == existing:
+                    return
+                # Skip a single word already inside a chosen phrase; a new phrase replaces a lone word it contains
+                if f" {k} " in f" {existing} ":
+                    return
+                if f" {existing} " in f" {k} " and " " not in existing and not terms[i].isupper():
+                    keys[i], terms[i] = k, t
+                    return
+            keep_case = any(w.isupper() and len(w) >= 2 for w in words) or any(
+                re.search(r'[a-z][A-Z]|\d', w) for w in words
+            )
+            terms.append(t if keep_case else t.lower())
+            keys.append(k)
 
-        # 1. From canonical topic
-        if self.canonical_topic:
-            for ct in re.findall(r'\b[A-Za-z0-9_-]{3,}\b', self.canonical_topic):
-                add_term(ct)
-
-        # 2. From core title (part before ':')
+        # 1. The topic itself as one phrase, with its acronym split out ("large language models", "LLM")
         core_title = self.academic_title.split(':')[0]
-        for tok in re.findall(r'\b[A-Z]{2,}\b', core_title):
-            add_term(tok)
-        for w in re.findall(r'\b[A-Za-z]{3,}\b', core_title):
-            add_term(w)
+        for acr in re.findall(r'\(([A-Z][A-Za-z0-9-]{1,9})\)', core_title):
+            add_term(acr[:-1] if acr.endswith("s") and acr[:-1].isupper() else acr)
+        add_term(re.sub(r'\s*\([^)]*\)', '', core_title))
+        if self.canonical_topic:
+            add_term(self.canonical_topic)
 
-        # 3. From user query
-        for tok in re.findall(r'\b[A-Z]{2,}\b', self.query):
-            add_term(tok)
-        for w in re.findall(r'\b[A-Za-z]{3,}\b', self.query):
-            add_term(w)
+        # 2. Key concepts the answer itself emphasised: bold terms and short subheadings, by frequency
+        counts: Dict[str, int] = {}
+        order: List[str] = []
+        for m in re.finditer(r'\*\*([^*\n]{3,48}?)\*\*', self.raw_answer or ""):
+            cand = m.group(1).strip().rstrip(":").strip()
+            if cand not in counts:
+                order.append(cand)
+            counts[cand] = counts.get(cand, 0) + 1
+        for m in re.finditer(r'^#{3,6}\s+(.{3,48})$', self.raw_answer or "", flags=re.M):
+            cand = re.sub(r'^(?:[IVX]+\.|\d+(?:\.\d+)*\.?)\s*', '', m.group(1)).strip()
+            if cand not in counts:
+                order.append(cand)
+            counts[cand] = counts.get(cand, 0) + 1
+        for cand in sorted(order, key=lambda c: (-counts[c], order.index(c))):
+            if len(terms) >= 6:
+                break
+            add_term(cand)
 
-        # 4. From cited source titles
-        for s in self.cited_sources[:3]:
-            stitle = s.get("title") or ""
-            stitle_clean = re.sub(r'^(?:Wikipedia|arXiv|OpenAlex|Semantic Scholar):\s*', '', stitle, flags=re.I)
-            for tok in re.findall(r'\b[A-Z]{2,}\b', stitle_clean):
-                add_term(tok)
-            for w in re.findall(r'\b[A-Za-z]{4,}\b', stitle_clean):
-                add_term(w)
+        # 3. Acronyms used in the answer and the query
+        if len(terms) < 6:
+            acr_counts: Dict[str, int] = {}
+            for tok in re.findall(r'\b[A-Z][A-Z0-9]{1,7}s?\b', f"{self.query} {self.raw_answer or ''}"):
+                tok = tok[:-1] if tok.endswith("s") and tok[:-1].isupper() else tok
+                if tok in {"ARIA", "IEEE", "ACM", "URL", "DOI", "PDF", "II", "III", "IV", "VI", "NA"}:
+                    continue
+                acr_counts[tok] = acr_counts.get(tok, 0) + 1
+            for tok, _n in sorted(acr_counts.items(), key=lambda kv: -kv[1]):
+                if len(terms) >= 6:
+                    break
+                if _n >= 2:
+                    add_term(tok)
+
+        # 4. Distinctive phrases from cited source titles
+        for s in self.cited_sources[:4]:
+            if len(terms) >= 5:
+                break
+            stitle = re.sub(r'^(?:Wikipedia|arXiv|OpenAlex|Semantic Scholar):\s*', '', str(s.get("title") or ""), flags=re.I)
+            stitle = re.split(r'[:—–(]', stitle)[0].strip()
+            if 1 <= len(stitle.split()) <= 4:
+                add_term(stitle)
 
         # 5. Methodological fallbacks if too few terms
-        fallbacks = ["claim entailment", "evidence grounding", "automated verification", "scholarly retrieval"]
-        for fb in fallbacks:
-            if len(seen) >= 6:
+        for fb in ("evidence grounding", "claim verification", "scholarly retrieval"):
+            if len(terms) >= 4:
                 break
-            if fb.lower() not in [x.lower() for x in seen]:
-                seen.append(fb)
+            add_term(fb)
 
-        return seen[:6]
+        return terms[:6]
+
+    def mark_unverified(self, text: str) -> str:
+        """Appends a bold [Unverified] tag to each sentence that carries an unsupported claim."""
+        if not self.unsupported_claim_keys or not text or "[Unverified]" in text:
+            return text
+        parts = re.split(r'(?<=[.!?])(\s+)', text)
+        out = []
+        for part in parts:
+            if part and not part.isspace():
+                key = _claim_key(part)
+                if len(key) >= 20 and any(_keys_match(k, key) for k in self.unsupported_claim_keys):
+                    part = f"**[Unverified]** {part}"
+                    self.unverified_marked += 1
+            out.append(part)
+        return "".join(out)
+
+    def mark_unverified_row(self, row: List[str]) -> List[str]:
+        if not self.unsupported_claim_keys or not row:
+            return row
+        key = _claim_key(" ".join(row))
+        if len(key) >= 12 and any(_keys_match(k, key) or _keys_match(key, k) for k in self.unsupported_claim_keys):
+            self.unverified_marked += 1
+            return row[:-1] + [f"{row[-1]} [Unverified]"]
+        return row
 
     # ------------------------------------------------------------ primitives
     def add_section_header(self, roman_title: str):
         lines = self.wrap_line(roman_title, max_w=self.COL_W, fontname="hebo", fontsize=9.8)
-        self.ensure_space(max(60.0, len(lines) * 13.0 + 36.0))
+        # Keep the section heading with at least three lines of body text (no stranded headings)
+        self.ensure_space(max(60.0, len(lines) * 13.0 + 12.0) + 3 * self.LINE_H)
         self.y += 4.0
         x = self.COL_X[self.current_col]
         for l in lines:
@@ -1163,7 +1389,8 @@ class AcademicTwoColumnPaper:
         if len(clean) > 85:
             self.add_paragraph(clean)
             return
-        self.ensure_space(22.0)
+        # Keep the subheading with at least three lines of the text that follows it
+        self.ensure_space(22.0 + 3 * self.LINE_H)
         x = self.COL_X[self.current_col]
         self.y += 8.0
         words = _parse_rich_runs(clean)
@@ -1230,6 +1457,15 @@ class AcademicTwoColumnPaper:
                             continue
                 self._render_text_paragraph(p_strip, indent=indent, fontsize=fontsize, fontname=fontname, line_h=line_h)
             return
+
+        # A paragraph that is nothing but one inline formula ($...$ or \(...\)) is a display
+        # equation in practice: typeset it as an image instead of flattening it to text
+        m_solo = re.fullmatch(r'\$([^$]{3,})\$[.,;]?|\\\(([\s\S]{3,}?)\\\)[.,;]?', clean)
+        if m_solo and is_complex_latex_block(m_solo.group(1) or m_solo.group(2) or ""):
+            png_bytes = render_latex_to_png(f"$${m_solo.group(1) or m_solo.group(2)}$$", dpi=300)
+            if png_bytes:
+                self.add_equation_image(png_bytes)
+                return
 
         self._render_text_paragraph(clean, indent=indent, fontsize=fontsize, fontname=fontname, line_h=line_h)
 
@@ -1565,7 +1801,7 @@ class AcademicTwoColumnPaper:
             logger.warning(f"Failed to add figure to PDF: {e}")
 
     # ------------------------------------------------------------- references
-    def add_reference(self, num: int, src_name: str, tier: str, src_type: str, authors=None, year=None, title: str = "", url: str = ""):
+    def add_reference(self, num: int, src_name: str, tier: str, src_type: str, authors=None, year=None, title: str = "", url: str = "", verified: bool = False):
         """
         IEEE-style reference entry with full bibliographic metadata and clickable link.
         Format: [N] Authors (Year). "Title". Venue/Source. Tier: TIER (type).
@@ -1588,7 +1824,7 @@ class AcademicTwoColumnPaper:
         head = (
             f"{lead_meta}{authors_part}{up} \"{display_title}\"."
             + (f" {sourcer}." if sourcer else "")
-            + f" Tier: {tier} ({src_type}). [Verified]"
+            + f" Tier: {tier} ({src_type}). " + ("[Verified]" if verified else "[Cited]")
         )
         lines = self.wrap_line(head, max_w=self.COL_W, fontname="tiro", fontsize=8.0)
         url_line = None
@@ -1649,11 +1885,8 @@ class AcademicTwoColumnPaper:
         
         for idx, c in enumerate(ledger_claims):
             cid = f"C{idx + 1}"
-            raw_txt = strip_markdown(sanitize_academic_text(c.get("text", ""))).strip()
-            if len(raw_txt) > 110:
-                short_txt = raw_txt[:110].rsplit(' ', 1)[0] + "..."
-            else:
-                short_txt = raw_txt
+            # Full claim text, wrapped by the table renderer: a truncated claim cannot be audited
+            short_txt = strip_markdown(sanitize_academic_text(c.get("text", ""))).strip()
             
             stat = str(c.get("status", "supported")).lower()
             if stat == "uncited":
@@ -1748,6 +1981,7 @@ class AcademicTwoColumnPaper:
             if table_buffer:
                 rows = parse_markdown_table_rows(table_buffer)
                 if rows:
+                    rows = rows[:1] + [self.mark_unverified_row(r) for r in rows[1:]]
                     pending_tables.append(rows)
                 table_buffer.clear()
 
@@ -1757,6 +1991,10 @@ class AcademicTwoColumnPaper:
         for ln in raw_lines:
             s = ln.strip()
             if not s:
+                flush_table_buffer()
+                continue
+            # Markdown horizontal rules (---, ***, ___) are visual separators, not content
+            if re.fullmatch(r'(?:[-*_]\s*){3,}', s):
                 flush_table_buffer()
                 continue
             kind = self._classify_block(s)
@@ -1901,6 +2139,8 @@ class AcademicTwoColumnPaper:
             return True
 
         def _render_block(kind: str, text: str):
+            if kind in ("paragraph", "bullet", "callout"):
+                text = self.mark_unverified(text)
             if kind == "subheading":
                 self.add_subheading(text)
             elif kind == "bullet":
@@ -2001,7 +2241,7 @@ class AcademicTwoColumnPaper:
                             img_bytes = _download_img_sync(fig0["url"])
                         if img_bytes:
                             fig_title = (fig0.get("title") or "").strip()
-                            raw_cap = (fig0.get("caption") or "").strip()
+                            raw_cap = clean_figure_caption(fig0.get("caption") or "")
                             # Never repeat the figure title word-for-word in the caption
                             if raw_cap and raw_cap.lower().strip(". ") != fig_title.lower().strip(". "):
                                 cap = raw_cap
@@ -2040,6 +2280,7 @@ class AcademicTwoColumnPaper:
             self.add_reference(
                 new_num, src_name or "Research Source", tier, st,
                 authors=authors, year=year, title=title, url=raw_url,
+                verified=(new_num in self.verified_source_nums),
             )
 
         # ------------------------------------------------------------------
@@ -2083,7 +2324,15 @@ class AcademicTwoColumnPaper:
                 color=(0.35, 0.40, 0.46),
             )
 
-        pdf_bytes = self.doc.write()
+        # Embed only the glyphs actually used: full DejaVu faces add ~4 MB to every report
+        try:
+            self.doc.subset_fonts()
+        except Exception as e:  # pragma: no cover - older PyMuPDF builds
+            logger.debug(f"Font subsetting skipped: {e}")
+        try:
+            pdf_bytes = self.doc.write(garbage=3, deflate=True)
+        except Exception:
+            pdf_bytes = self.doc.write()
         self.doc.close()
         return pdf_bytes
 

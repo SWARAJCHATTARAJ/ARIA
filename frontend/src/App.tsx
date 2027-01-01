@@ -358,7 +358,7 @@ function AppShell() {
       </ErrorBoundary>
 
       {/* Right Source Panel / Research Inspector: hidden in Focus Mode */}
-      {isSourcePanelOpen && !isFocusMode && (
+      {isSourcePanelOpen && !isFocusMode && activeTab === 'query' && (
         <>
           <div
             className="lg:hidden fixed inset-0 bg-black/60 z-40 transition-opacity duration-200"

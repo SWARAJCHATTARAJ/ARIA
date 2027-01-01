@@ -2594,7 +2594,21 @@ async def run_claim_audit(answer_final: str, chunks: list, tracker: Optional[Any
         claim_numbers = set(re.findall(r'\b\d+(?:\.\d+)?%?\b', norm_claim_text))
         source_numbers = set(re.findall(r'\b\d+(?:\.\d+)?%?\b', norm_full_corpus))
         missing_numbers = claim_numbers - source_numbers
-        
+
+        # Key figures (percentages, decimals, or values >= 10 that are not years) carry the factual
+        # weight of a numeric claim. If one of them is absent from the cited evidence, the claim is
+        # treated as unsupported regardless of lexical overlap, so hallucinated statistics never pass.
+        def _is_key_number(n: str) -> bool:
+            if n.endswith('%') or '.' in n:
+                return True
+            try:
+                v = int(n)
+            except ValueError:
+                return False
+            return v >= 10 and not (1900 <= v <= 2099)
+
+        missing_key_numbers = sorted(n for n in missing_numbers if _is_key_number(n))
+
         clean_lower = norm_claim_text.lower()
         missing_phrases = []
         for phrase in KEY_PHRASES:
@@ -2717,7 +2731,15 @@ async def run_claim_audit(answer_final: str, chunks: list, tracker: Optional[Any
             )
         
         evidence = "; ".join(valid_quotes) if valid_quotes else ""
-        if condition_a and condition_b:
+        if missing_key_numbers:
+            status = "unsupported"
+            supported = False
+            coverage = min(coverage, 0.25)
+            note = (
+                f"Audit flagged: key figure(s) {', '.join(missing_key_numbers)} not found in the cited evidence; "
+                f"numeric claims must quote numbers that appear in the source."
+            )
+        elif condition_a and condition_b:
             status = "supported"
             supported = True
             if judge_supported:
@@ -2729,7 +2751,7 @@ async def run_claim_audit(answer_final: str, chunks: list, tracker: Optional[Any
                 note = "Fully supported: Verified via deterministic direct source coverage and entity check."
         elif is_llm_incomplete:
             # Deterministic fallback when remote LLM judge is incomplete / timed out / rate-limited
-            if coverage >= 0.35 and (condition_b or len(missing_entities) <= 1):
+            if coverage >= 0.35 and not missing_numbers and not missing_years_in_text and (condition_b or len(missing_entities) <= 1):
                 status = "supported"
                 supported = True
                 coverage = max(0.70, coverage)

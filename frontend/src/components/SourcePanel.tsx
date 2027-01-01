@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Citation, CitationStyle, MessageTelemetry, AuditClaim, ClaimStatus } from '../types';
 import { saveOrDownloadFile, showDownloadToast } from '../utils/nativeDownload';
+import { exportBaseName } from '../utils/text';
 import { exportPdfApi, ExportPdfPayload } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSettingsStore } from '../context/SettingsContext';
@@ -292,7 +293,7 @@ export default function SourcePanel({
       };
 
       const blob = await exportPdfApi(payload, 90000, accessToken || undefined);
-      const safeName = queryLabel.trim().slice(0, 32).replace(/[^a-zA-Z0-9_-]/g, '_') || 'aria-research-paper';
+      const safeName = exportBaseName(queryLabel, 'aria-research-paper');
       await saveOrDownloadFile(blob, `${safeName}.pdf`, 'application/pdf', {
         autoOpen: settings.autoOpenAfterExport,
       });
@@ -488,9 +489,9 @@ export default function SourcePanel({
         {!activeQuery && citations.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center py-20 px-4 text-fg-muted dark:text-fg-secondary space-y-2">
             <ShieldCheck size={28} className="text-fg-muted dark:text-fg-muted stroke-[1.5]" />
-            <p className="text-[13px] font-medium text-fg dark:text-fg">Inspector Standby</p>
+            <p className="text-[13px] font-medium text-fg dark:text-fg">Sources appear here</p>
             <p className="text-[11px] text-fg-muted dark:text-fg-muted max-w-xs leading-relaxed">
-              Submit any inquiry or click an inline citation [n] to inspect exact supporting proof sentences.
+              Ask a question, then click any citation in the answer to see the exact passage that supports it.
             </p>
           </div>
         ) : (
@@ -878,7 +879,7 @@ export default function SourcePanel({
                             type="button"
                             onClick={() => onOpenFigureLightbox?.(idx)}
                             className="group relative w-full overflow-hidden rounded-[6px] bg-surface dark:bg-canvas border border-line dark:border-line flex items-center justify-center max-h-56 cursor-zoom-in"
-                            title="Inspect Scientific Plate (1×–4×)"
+                            title="Zoom into figure (1×–4×)"
                           >
                             <img
                               src={fig.url}

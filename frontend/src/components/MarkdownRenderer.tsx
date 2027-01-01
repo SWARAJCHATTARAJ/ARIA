@@ -468,15 +468,18 @@ function MarkdownRendererInner({
         // Clean editorial prose with optional Optical Verification Lens underline semantics
         const claimText = answerFinal.slice(cStart, cEnd);
         const lensCls =
-          claim.polarity === 'supported' || claim.status === 'supported'
+          claim.status === 'unsupported'
+            ? 'claim-unsupported'
+            : claim.polarity === 'supported' || claim.status === 'supported'
             ? 'claim-supported'
-            : claim.polarity === 'contested' || claim.status === 'unsupported'
+            : claim.polarity === 'contested'
             ? 'claim-contested'
             : 'claim-partial';
         nodes.push(
           <span
             key={`${keyPrefix}-claim-${claim.claim_id ?? idx}`}
             className={`audit-claim-highlight ${lensCls} inline transition-colors`}
+            title={claim.status === 'unsupported' ? 'Not supported by the cited sources. Treat with caution.' : undefined}
             style={{
               animationDelay: `calc(${globalIdx} * 120ms * var(--motion-scale, 1))`,
             }}
@@ -502,14 +505,19 @@ function MarkdownRendererInner({
     }
 
     const firstLensCls =
-      overlapping[0].polarity === 'supported' || overlapping[0].status === 'supported'
+      overlapping[0].status === 'unsupported'
+        ? 'claim-unsupported'
+        : overlapping[0].polarity === 'supported' || overlapping[0].status === 'supported'
         ? 'claim-supported'
-        : overlapping[0].polarity === 'contested' || overlapping[0].status === 'unsupported'
+        : overlapping[0].polarity === 'contested'
         ? 'claim-contested'
         : 'claim-partial';
 
     return (
-      <span className={`audit-claim-highlight ${firstLensCls} inline transition-colors`}>
+      <span
+        className={`audit-claim-highlight ${firstLensCls} inline transition-colors`}
+        title={overlapping[0].status === 'unsupported' ? 'Not supported by the cited sources. Treat with caution.' : undefined}
+      >
         {renderInline(text, `${keyPrefix}-blkhl`, overlapping[0])}
       </span>
     );
