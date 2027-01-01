@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version (e.g. 2.0.0)'
+        description: 'Release version (e.g. 2.1.0)'
         required: false
-        default: '2.0.0'
+        default: '2.1.0'
 
 permissions:
   contents: write
@@ -93,7 +93,7 @@ jobs:
           } elseif ("${{ github.ref }}".StartsWith("refs/tags/")) {
             "${{ github.ref_name }}".TrimStart("v").TrimStart("app-v")
           } else {
-            "2.0.0"
+            "2.1.0"
           }
           $targetName = "ARIA-v${ver}-windows-setup.exe"
           Write-Host "Target Windows installer artifact name: $targetName"
@@ -125,8 +125,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || (github.event.inputs.version && format('v{0}', github.event.inputs.version) || 'v2.0.0') }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ARIA {0}', github.ref_name) || (github.event.inputs.version && format('ARIA v{0}', github.event.inputs.version) || 'ARIA v2.0.0') }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || (github.event.inputs.version && format('v{0}', github.event.inputs.version) || 'v2.1.0') }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ARIA {0}', github.ref_name) || (github.event.inputs.version && format('ARIA v{0}', github.event.inputs.version) || 'ARIA v2.1.0') }}
           files: ARIA-v*-windows-setup.exe
           fail_on_unmatched_files: false
 
@@ -135,7 +135,7 @@ jobs:
         shell: pwsh
         run: |
           $status = if ("${{ job.status }}" -eq "success") { "PASS Succeeded" } else { "FAIL Failed" }
-          $tag = if ("${{ github.ref }}".StartsWith("refs/tags/")) { "${{ github.ref_name }}" } else { "v2.0.0" }
+          $tag = if ("${{ github.ref }}".StartsWith("refs/tags/")) { "${{ github.ref_name }}" } else { "v2.1.0" }
           $summary = @"
           ### Windows Native Build Summary
           | Metric | Value |
@@ -244,7 +244,7 @@ jobs:
 
       - name: Stage Android APK
         run: |
-          RAW_VER="${{ github.event.inputs.version || (startsWith(github.ref, 'refs/tags/') && github.ref_name || '2.0.0') }}"
+          RAW_VER="${{ github.event.inputs.version || (startsWith(github.ref, 'refs/tags/') && github.ref_name || '2.1.0') }}"
           VER="${RAW_VER#v}"
           VER="${VER#app-v}"
           OUT="ARIA-v${VER}-android.apk"
@@ -264,8 +264,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || (github.event.inputs.version && format('v{0}', github.event.inputs.version) || 'v2.0.0') }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ARIA {0}', github.ref_name) || (github.event.inputs.version && format('ARIA v{0}', github.event.inputs.version) || 'ARIA v2.0.0') }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || (github.event.inputs.version && format('v{0}', github.event.inputs.version) || 'v2.1.0') }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ARIA {0}', github.ref_name) || (github.event.inputs.version && format('ARIA v{0}', github.event.inputs.version) || 'ARIA v2.1.0') }}
           files: ARIA-v*-android.apk
           fail_on_unmatched_files: false
 
@@ -278,7 +278,7 @@ jobs:
           else
             EMOJI="FAIL Failed"
           fi
-          TAG="${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }}"
+          TAG="${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.1.0' }}"
           cat << EOF >> $GITHUB_STEP_SUMMARY
           ### Android Native Build Summary
           | Metric | Value |
