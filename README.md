@@ -93,7 +93,7 @@ flowchart LR
     end
 
     subgraph Edge ["Secure Edge & Auth"]
-        CF["Nginx / TLS Edge"]
+        CF["Caddy TLS Proxy (Azure VM)"]
         AUTH["Supabase JWT Auth Guard"]
     end
 
@@ -110,6 +110,17 @@ flowchart LR
     V -->|Streamed Tokens & Audit| Client
     V --> PDF -->|Direct Native Save| Client
 ```
+
+---
+
+## Design System
+
+ARIA's interface is built to read like a research publication, not a chatbot:
+
+- **One token system** — Every color is a CSS variable per theme preset (`frontend/src/styles/index.css`), exposed to Tailwind as semantic utilities (`bg-surface`, `text-fg-secondary`, `border-line`, `bg-accent/12`). Dark, Light, and all four presets (Ink, Lab, Graphite, Paper) come from the same markup, with no per-theme overrides.
+- **Editorial typography** — Inter Tight for the interface, Source Serif 4 for headings and the optional serif reading mode, JetBrains Mono only where monospace carries meaning (code, DOIs, keyboard shortcuts). All fonts are bundled, so the Windows and Android apps work fully offline.
+- **Fast, calm motion** — 180–240 ms transforms on a single ease-out curve, one `transition-ui` utility for every interactive control, and full `prefers-reduced-motion` support.
+- **Local-first research library** — The open thread, finished reports, and saved collections live in on-device storage (`frontend/src/services/storage.ts`), so reopening past research is instant and costs no API calls.
 
 ---
 
@@ -203,6 +214,47 @@ cd android && ./gradlew assembleDebug    # Windows: .\gradlew.bat assembleDebug
 
 ---
 
+## Deployment
+
+ARIA ships to three targets. A frontend-only change (UI, themes, research library) needs **no backend redeploy**.
+
+| Target | Hosted on | How it updates |
+| :--- | :--- | :--- |
+| **Web app** | Vercel (`aria.swarajchattaraj.tech`) | Automatically on every push to `main` (root directory `frontend`). `frontend/vercel.json` proxies `/api/*` and `/health` to the backend. |
+| **Windows `.exe` & Android `.apk`** | GitHub Releases | `.github/workflows/build-natives.yml` builds both on pushes to `main` and version tags (`v*`). |
+| **Backend API** | Azure VM (Ubuntu, Caddy → uvicorn on `127.0.0.1:8000`, systemd) | Manually over SSH, see below. |
+
+<details>
+<summary><b>Update the backend on the Azure VM</b></summary>
+
+```bash
+ssh <admin-user>@<vm-public-ip>
+
+# Get the latest code as the service user
+# a) If /opt/aria is a git clone:
+sudo -u aria git -C /opt/aria pull origin main
+# b) If the code was copied in (see infra/setup_vm.sh), upload it from your machine instead:
+#    scp -r backend infra <admin-user>@<vm-public-ip>:/tmp/aria-update
+#    sudo rsync -a --exclude .env /tmp/aria-update/backend/ /opt/aria/backend/ && sudo chown -R aria:aria /opt/aria
+
+# Only if backend/requirements.txt changed
+sudo -u aria /opt/aria/venv/bin/pip install -r /opt/aria/backend/requirements.txt
+
+# Restart and check the services
+sudo systemctl restart aria-backend
+sudo systemctl status aria-backend --no-pager
+curl -fsS http://127.0.0.1:8000/health
+
+# Only if infra/Caddyfile changed
+sudo cp /opt/aria/infra/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+```
+
+Logs: `sudo journalctl -u aria-backend -f`. First-time provisioning is in `infra/setup_vm.sh`, with unit files in `infra/`.
+
+</details>
+
+---
+
 ## Project Structure
 
 ```text
@@ -217,12 +269,13 @@ ARIA/
 │   └── src/
 │       ├── components/          # ThreadView, 3-tab Research Inspector, 4-section SettingsView, Modals
 │       ├── context/             # AuthContext (Supabase PKCE) & unified SettingsContext (useSettingsStore)
-│       ├── services/            # Hardened API client, SSE watchdog parser, storage
+│       ├── services/            # Hardened API client, SSE watchdog parser, local-first research library storage
+│       ├── styles/              # Design tokens per theme preset (consumed by tailwind.config.js)
 │       └── utils/               # Citation formatters (APA 7/IEEE/Chicago/.tex/.ris/.bib), native downloader, haptics, pulse
 ├── android/                     # Capacitor 8 Android project + DirectDownloadPlugin.java
 ├── src-tauri/                   # Tauri v2 Windows desktop shell (Rust)
 ├── data/                        # Curated OKF Markdown ontology notes
-├── infra/                       # systemd unit & Azure VM reverse-proxy configuration
+├── infra/                       # Azure VM: setup script, systemd units, Caddy reverse proxy
 └── .github/workflows/
     └── build-natives.yml        # Automated CI/CD for Windows .exe & Android .apk
 ```
