@@ -51,7 +51,7 @@ export function showDownloadToast(
   toast.className = `fixed bottom-24 sm:bottom-20 left-1/2 -translate-x-1/2 z-[9999] max-w-[90vw] px-4 py-2.5 rounded-xl border ${
     isError
       ? 'bg-rose-50 border-rose-200 text-rose-900 dark:bg-[#181113] dark:border-red-500/40 dark:text-red-300'
-      : 'bg-white border-slate-200 text-slate-800 shadow-slate-900/10 dark:bg-[#0B0F1A] dark:border-[#60A5FA]/30 dark:text-zinc-100 dark:shadow-black/50'
+      : 'bg-white border-slate-200 text-slate-800 shadow-slate-900/10 dark:bg-surface dark:border-[#60A5FA]/30 dark:text-zinc-100 dark:shadow-black/50'
   } shadow-2xl backdrop-blur-md text-[13px] font-sans flex items-center gap-2 pointer-events-auto transition-all duration-200 animate-in fade-in slide-in-from-bottom-2`;
 
   const iconWrapper = document.createElement('span');

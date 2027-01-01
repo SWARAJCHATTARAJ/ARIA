@@ -28,13 +28,13 @@ export function MobileTopBar({
   };
 
   return (
-    <header className="md:hidden flex items-center justify-between px-3 h-11 bg-[#09090B] border-b border-white/[0.06] shrink-0 z-30 pt-[env(safe-area-inset-top,0px)] select-none">
+    <header className="md:hidden flex items-center justify-between px-3 h-11 bg-canvas border-b border-line shrink-0 z-30 pt-[env(safe-area-inset-top,0px)] select-none">
       {/* Left: Clean ≡ menu icon button */}
       <div className="flex items-center">
         <button
           type="button"
           onClick={onOpenDrawer}
-          className="p-1.5 text-[#8B8B8E] hover:text-[#EDEDED] rounded-[6px] hover:bg-white/[0.04] active:scale-[0.98] transition-colors transition-transform cursor-pointer"
+          className="p-1.5 text-fg-secondary hover:text-fg rounded-[6px] hover:bg-fg/[0.04] active:scale-[0.98] transition-ui cursor-pointer"
           aria-label="Open navigation menu"
         >
           <Menu size={18} strokeWidth={1.8} />
@@ -47,7 +47,7 @@ export function MobileTopBar({
         onClick={handleNewQuestion}
         title="ARIA"
       >
-        <span className="font-sans text-[13px] font-medium text-[#EDEDED] tracking-[0.14em]">
+        <span className="font-sans text-[13px] font-medium text-fg tracking-[0.14em]">
           ARIA
         </span>
       </div>
@@ -58,10 +58,10 @@ export function MobileTopBar({
           <button
             type="button"
             onClick={onToggleInspector}
-            className={`p-1.5 rounded-[6px] transition-colors transition-transform active:scale-[0.98] cursor-pointer ${
+            className={`p-1.5 rounded-[6px] transition-ui active:scale-[0.98] cursor-pointer ${
               isInspectorOpen
-                ? 'text-[var(--aria-accent)] bg-white/[0.08]'
-                : 'text-[#8B8B8E] hover:text-[#EDEDED] hover:bg-white/[0.04]'
+                ? 'text-accent bg-fg/[0.08]'
+                : 'text-fg-secondary hover:text-fg hover:bg-fg/[0.04]'
             }`}
             title="Toggle Research Inspector"
             aria-label="Toggle Research Inspector"
@@ -73,7 +73,7 @@ export function MobileTopBar({
         <button
           type="button"
           onClick={handleNewQuestion}
-          className="p-1.5 text-[#8B8B8E] hover:text-[#EDEDED] rounded-[6px] hover:bg-white/[0.04] active:scale-[0.98] transition-colors transition-transform cursor-pointer"
+          className="p-1.5 text-fg-secondary hover:text-fg rounded-[6px] hover:bg-fg/[0.04] active:scale-[0.98] transition-ui cursor-pointer"
           title="New Question"
           aria-label="New Question"
         >

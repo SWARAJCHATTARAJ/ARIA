@@ -1,40 +1,51 @@
 /** @type {import('tailwindcss').Config} */
+
+// Every color resolves to a CSS variable defined per theme preset in src/styles/index.css,
+// so Dark / Light / all presets work without per-theme overrides. Opacity modifiers
+// (e.g. bg-fg/[0.04], border-accent/30) are supported through color-mix().
+const token = (name) => `color-mix(in srgb, var(--aria-${name}) calc(<alpha-value> * 100%), transparent)`;
+
 export default {
   darkMode: ['class', '[data-theme="dark"]'],
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        canvas: '#09090B',
-        sidebar: '#0C0C0F',
-        surface: '#111115',
-        panel: '#111115',
-        card: '#111115',
-        border: 'rgba(255, 255, 255, 0.07)',
-        'text-primary': '#EDEDED',
-        'text-secondary': '#8B8B8E',
+        canvas: token('canvas'),
+        sidebar: token('sidebar'),
+        surface: token('surface'),
+        elevated: token('elevated'),
+        panel: token('surface'),
+        card: token('card'),
+        fg: {
+          DEFAULT: token('text-primary'),
+          secondary: token('text-secondary'),
+          muted: token('text-muted'),
+        },
+        line: {
+          DEFAULT: token('border'),
+          strong: token('border-hover'),
+        },
         accent: {
-          DEFAULT: '#60A5FA',
-          hover: '#3B82F6',
+          DEFAULT: token('accent'),
+          hover: token('accent-hover'),
+          fg: token('on-accent'),
         },
         tier: {
-          okf: '#60A5FA',
-          rag: '#A78BFA',
-          live: '#F59E0B',
+          okf: token('tier-okf'),
+          rag: token('tier-rag'),
+          live: token('tier-live'),
         },
-        // Mapped aliases to exact Obsidian palette
+        // Legacy aliases kept for older markup
         ink: {
-          base: '#09090B',
-          surface: '#111115',
-          card: '#111115',
-          elevated: '#111115',
-          hover: '#18181E',
-          secondary: '#8B8B8E',
-          muted: '#8B8B8E',
-          faint: '#71717A',
+          base: token('canvas'),
+          surface: token('surface'),
+          card: token('card'),
+          elevated: token('elevated'),
+          hover: token('elevated'),
+          secondary: token('text-secondary'),
+          muted: token('text-secondary'),
+          faint: token('text-muted'),
         },
         warning: {
           DEFAULT: '#EF4444',
@@ -52,15 +63,27 @@ export default {
         hero: ['40px', { lineHeight: '48px' }],
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        sans: ['var(--font-sans)'],
+        serif: ['var(--font-serif)'],
+        mono: ['var(--font-mono)'],
       },
       boxShadow: {
         cardHover: '0 4px 12px rgba(0, 0, 0, 0.3)',
       },
+      // Steps used in markup that Tailwind's default scale lacks (previously generated no CSS)
+      opacity: {
+        12: '0.12',
+        18: '0.18',
+        92: '0.92',
+      },
+      transitionTimingFunction: {
+        out: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+      // One utility for interactive controls: colors + transform + opacity animate together
+      transitionProperty: {
+        ui: 'color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform',
+      },
     },
   },
-  plugins: [
-    require('@tailwindcss/typography'),
-  ],
-}
+  plugins: [require('@tailwindcss/typography')],
+};

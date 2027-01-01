@@ -42,7 +42,7 @@ export default function Sidebar({
 
   return (
     <nav
-      className={`h-full bg-[#0C0C0F] border-r border-white/[0.07] p-3.5 flex flex-col justify-between select-none sidebar-smooth overflow-hidden ${
+      className={`h-full bg-sidebar border-r border-line p-3.5 flex flex-col justify-between select-none sidebar-smooth overflow-hidden ${
         isRail ? 'w-16' : 'w-64'
       }`}
     >
@@ -56,16 +56,16 @@ export default function Sidebar({
               onClick={() => onTabChange('query')}
               title="New Question (Research Workspace)"
             >
-              <span className="text-[14px] font-medium text-[#EDEDED] tracking-[0.14em] font-sans">
+              <span className="text-[14px] font-medium text-fg tracking-[0.14em] font-sans">
                 ARIA
               </span>
-              <span className="text-[11px] text-[#71717A] font-sans tabular-nums">
+              <span className="text-[11px] text-fg-muted font-sans tabular-nums">
                 v2.0
               </span>
             </div>
           ) : (
             <span
-              className="text-[13px] font-sans font-semibold text-[var(--aria-accent)] cursor-pointer hover:opacity-85 transition-opacity"
+              className="text-[13px] font-sans font-semibold text-accent cursor-pointer hover:opacity-85 transition-opacity"
               onClick={() => onTabChange('query')}
               title="New Question (Research Workspace)"
             >
@@ -76,7 +76,7 @@ export default function Sidebar({
           {onToggleCollapsed && (
             <button
               onClick={onToggleCollapsed}
-              className="p-1.5 text-[#8B8B8E] hover:text-[#EDEDED] rounded-[6px] hover:bg-[#18181E] active:scale-[0.98] transition-colors transition-transform"
+              className="p-1.5 text-fg-secondary hover:text-fg rounded-[6px] hover:bg-elevated active:scale-[0.98] transition-ui"
               title={isRail ? 'Expand sidebar (Ctrl+B / ⌘B)' : 'Collapse sidebar (Ctrl+B / ⌘B)'}
               aria-label={isRail ? 'Expand sidebar' : 'Collapse sidebar'}
             >
@@ -89,13 +89,13 @@ export default function Sidebar({
         {onOpenCommandPalette && !isRail && (
           <button
             onClick={onOpenCommandPalette}
-            className="w-full flex items-center justify-between px-3 py-2 bg-[#09090B] border border-white/[0.07] rounded-[6px] text-[12px] text-[#8B8B8E] hover:text-[#EDEDED] hover:border-white/[0.15] active:scale-[0.98] transition-colors transition-transform cursor-pointer"
+            className="w-full flex items-center justify-between px-3 py-2 bg-canvas border border-line rounded-[6px] text-[12px] text-fg-secondary hover:text-fg hover:border-line-strong active:scale-[0.98] transition-ui cursor-pointer"
           >
             <span className="flex items-center gap-2">
-              <Command size={13} className="text-[#71717A]" />
+              <Command size={13} className="text-fg-muted" />
               <span>Search</span>
             </span>
-            <kbd className="px-1.5 py-0.5 bg-[#111115] border border-white/[0.07] text-[10px] font-mono rounded-[4px] text-[#71717A]">
+            <kbd className="px-1.5 py-0.5 bg-surface border border-line text-[10px] font-mono rounded-[4px] text-fg-muted">
               ⌘P
             </kbd>
           </button>
@@ -110,13 +110,13 @@ export default function Sidebar({
                 key={id}
                 onClick={() => onTabChange(id)}
                 title={isRail ? label : undefined}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-[6px] text-[13px] tracking-[-0.01em] transition-colors transition-transform active:scale-[0.98] cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-[6px] text-[13px] tracking-[-0.01em] transition-ui active:scale-[0.98] cursor-pointer ${
                   isActive
-                    ? 'bg-[#18181E] text-[#EDEDED] font-medium border border-white/[0.07]'
-                    : 'text-[#8B8B8E] hover:text-[#EDEDED] hover:bg-[#111115] border border-transparent'
+                    ? 'bg-elevated text-fg font-medium border border-line'
+                    : 'text-fg-secondary hover:text-fg hover:bg-surface border border-transparent'
                 } ${isRail ? 'justify-center px-0' : ''}`}
               >
-                <Icon size={16} className={isActive ? 'text-[var(--aria-accent)]' : 'text-[#8B8B8E]'} />
+                <Icon size={16} className={isActive ? 'text-accent' : 'text-fg-secondary'} />
                 {!isRail && <span>{label}</span>}
               </button>
             );
@@ -126,12 +126,12 @@ export default function Sidebar({
       </div>
 
       {/* User Session & Theme Footer */}
-      <div className="pt-3 border-t border-white/[0.07] space-y-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
+      <div className="pt-3 border-t border-line space-y-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
         <div className={`flex items-center ${isRail ? 'justify-center' : 'justify-between'} gap-2`}>
           {!isRail && (
             <button
               onClick={toggleTheme}
-              className="flex items-center gap-2 text-[12px] font-sans text-[#8B8B8E] hover:text-[#EDEDED] p-1.5 rounded-[6px] hover:bg-[#18181E] active:scale-[0.98] transition-colors transition-transform cursor-pointer"
+              className="flex items-center gap-2 text-[12px] font-sans text-fg-secondary hover:text-fg p-1.5 rounded-[6px] hover:bg-elevated active:scale-[0.98] transition-ui cursor-pointer"
               title={`Switch to ${settings.theme === 'dark' ? 'Light' : 'Dark'} theme`}
             >
               {settings.theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
@@ -141,7 +141,7 @@ export default function Sidebar({
           {isRail && (
             <button
               onClick={toggleTheme}
-              className="p-1.5 text-[#8B8B8E] hover:text-[#EDEDED] hover:bg-[#18181E] active:scale-[0.98] rounded-[6px] transition-colors transition-transform cursor-pointer"
+              className="p-1.5 text-fg-secondary hover:text-fg hover:bg-elevated active:scale-[0.98] rounded-[6px] transition-ui cursor-pointer"
               title={`Switch to ${settings.theme === 'dark' ? 'Light' : 'Dark'} theme`}
             >
               {settings.theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
@@ -153,7 +153,7 @@ export default function Sidebar({
               onClick={() => signOut()}
               title="Sign out"
               aria-label="Sign out"
-              className="p-1.5 text-[#8B8B8E] hover:text-[#EDEDED] hover:bg-[#18181E] active:scale-[0.98] rounded-[6px] transition-colors transition-transform"
+              className="p-1.5 text-fg-secondary hover:text-fg hover:bg-elevated active:scale-[0.98] rounded-[6px] transition-ui"
             >
               <LogOut size={15} />
             </button>
@@ -162,10 +162,10 @@ export default function Sidebar({
 
         {user && !isRail && (
           <div className="min-w-0 px-1.5 pt-1">
-            <p className="text-[12px] font-medium text-[#EDEDED] truncate font-sans">
+            <p className="text-[12px] font-medium text-fg truncate font-sans">
               {user.name}
             </p>
-            <p className="text-[11px] text-[#71717A] truncate font-sans">
+            <p className="text-[11px] text-fg-muted truncate font-sans">
               {user.provider === 'github' ? `@${user.username}` : user.email}
             </p>
           </div>

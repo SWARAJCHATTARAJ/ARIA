@@ -112,13 +112,13 @@ export function cleanCompoundHyphens(text: string): string {
 export function getTierColorClass(tier?: string | TierType): string {
   switch (tier) {
     case 'OKF':
-      return 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30 dark:hover:bg-blue-500/25';
+      return 'bg-accent/10 text-accent border-accent/30 hover:bg-accent/15 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30 dark:hover:bg-blue-500/25';
     case 'RAG':
       return 'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30 dark:hover:bg-purple-500/25';
     case 'LIVE':
       return 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 dark:hover:bg-amber-500/25';
     default:
-      return 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200 dark:bg-gray-700/20 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700/40';
+      return 'bg-elevated text-fg-secondary border-line-strong hover:bg-elevated dark:bg-gray-700/20 dark:text-fg dark:border-gray-600 dark:hover:bg-gray-700/40';
   }
 }
 
@@ -353,7 +353,7 @@ function MarkdownRendererInner({
           nodes.push(
             <div
               key={matchKey}
-              className="my-3 overflow-x-auto text-center font-mono text-sm py-2 px-3 bg-[#F8FAFC] dark:bg-ink-surface/40 rounded-lg border border-slate-200 dark:border-white/[0.06] text-slate-900 dark:text-zinc-100"
+              className="my-3 overflow-x-auto text-center font-mono text-sm py-2 px-3 bg-[#F8FAFC] dark:bg-ink-surface/40 rounded-lg border border-line dark:border-line text-fg dark:text-fg"
               dangerouslySetInnerHTML={{ __html: html }}
             />
           );
@@ -368,7 +368,7 @@ function MarkdownRendererInner({
           nodes.push(
             <span
               key={matchKey}
-              className="inline-math px-0.5 text-slate-900 dark:text-zinc-100"
+              className="inline-math px-0.5 text-fg dark:text-fg"
               dangerouslySetInnerHTML={{ __html: html }}
             />
           );
@@ -378,16 +378,16 @@ function MarkdownRendererInner({
       } else if (match[7]) {
         // `code`
         nodes.push(
-          <code key={matchKey} className="font-mono text-[12.5px] bg-slate-100 dark:bg-ink-surface px-1.5 py-0.5 rounded text-blue-700 dark:text-tier-okf border border-slate-200 dark:border-white/[0.07]">
+          <code key={matchKey} className="font-mono text-[12.5px] bg-elevated dark:bg-ink-surface px-1.5 py-0.5 rounded text-accent dark:text-tier-okf border border-line dark:border-line">
             {match[8]}
           </code>
         );
       } else if (match[9]) {
         // **bold**
-        nodes.push(<strong key={matchKey} className="font-semibold text-slate-900 dark:text-zinc-100">{match[9]}</strong>);
+        nodes.push(<strong key={matchKey} className="font-semibold text-fg dark:text-fg">{match[9]}</strong>);
       } else if (match[10]) {
         // *italic*
-        nodes.push(<em key={matchKey} className="italic text-slate-700 dark:text-zinc-300">{match[10]}</em>);
+        nodes.push(<em key={matchKey} className="italic text-fg-secondary dark:text-fg">{match[10]}</em>);
       } else if (match[11]) {
         // [text](url) — strictly sanitized protocol
         const linkText = match[12];
@@ -399,7 +399,7 @@ function MarkdownRendererInner({
               href={safeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-600 dark:text-tier-okf hover:underline underline-offset-2 break-all"
+              className="text-accent dark:text-tier-okf hover:underline underline-offset-2 break-all"
             >
               {linkText}
             </a>
@@ -563,7 +563,7 @@ function MarkdownRendererInner({
         result.push(
           <pre
             key={`blk-${blockId++}`}
-            className="bg-[#F8FAFC] dark:bg-[#0B0F1A] p-3 my-3 overflow-x-auto rounded-none border border-slate-200 dark:border-white/[0.08] text-xs font-mono text-slate-800 dark:text-gray-200"
+            className="bg-[#F8FAFC] dark:bg-surface p-3 my-3 overflow-x-auto rounded-none border border-line dark:border-line text-xs font-mono text-fg dark:text-fg"
           >
             <code>{codeLines.join('\n')}</code>
           </pre>
@@ -612,21 +612,20 @@ function MarkdownRendererInner({
 
           result.push(
             <div key={`blk-${blockId++}`} className="my-4">
-              <div className="sm:hidden flex justify-end text-[10px] font-mono text-slate-500 dark:text-zinc-500 mb-1 select-none">
+              <div className="sm:hidden flex justify-end text-[10px] font-mono text-fg-muted dark:text-fg-muted mb-1 select-none">
                 Scroll →
               </div>
               <div
-                className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0B0F1A] overflow-x-auto shadow-sm"
+                className="rounded-xl border border-line dark:border-line bg-surface dark:bg-surface overflow-x-auto shadow-sm"
                 style={{ WebkitOverflowScrolling: 'touch' }}
               >
                 <table className="w-max min-w-full text-[12px] leading-[1.45] font-sans border-collapse" style={{ tableLayout: 'auto' }}>
-                  <thead className="bg-slate-50 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/[0.08]">
+                  <thead className="bg-canvas dark:bg-fg/[0.04] border-b border-line dark:border-line">
                     <tr>
                       {headerCells.map((cell, cIdx) => (
                         <th
                           key={`th-${cIdx}`}
-                          className={`px-3 py-2 text-left font-medium text-slate-700 dark:text-zinc-300 whitespace-nowrap text-[11px] uppercase tracking-wider border-r border-slate-200 dark:border-white/[0.05] last:border-r-0 ${
-                            cIdx === 0 ? 'min-w-[110px]' : 'min-w-[180px]'
+                          className={`px-3 py-2 text-left font-medium text-fg-secondary dark:text-fg whitespace-nowrap text-[11px] uppercase tracking-[0.06em] border-r border-line dark:border-line last:border-r-0 ${ cIdx === 0 ? 'min-w-[110px]' : 'min-w-[180px]'
                           }`}
                         >
                           {renderAuditedText(cleanCompoundHyphens(cell.text), cell.start, cell.end, `th-${cIdx}`)}
@@ -634,14 +633,14 @@ function MarkdownRendererInner({
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-white/[0.05]">
+                  <tbody className="divide-y divide-line dark:divide-line">
                     {dataRows.map((row, rIdx) => (
-                      <tr key={`tr-${rIdx}`} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors">
+                      <tr key={`tr-${rIdx}`} className="hover:bg-canvas/70 dark:hover:bg-fg/[0.02] transition-colors">
                         {row.map((cell, cIdx) => (
                           <td
                             key={`td-${rIdx}-${cIdx}`}
-                            className={`px-3 py-2.5 align-top text-slate-800 dark:text-zinc-200 border-r border-slate-200 dark:border-white/[0.04] last:border-r-0 ${
-                              cIdx === 0 ? 'min-w-[110px] font-medium text-slate-900 dark:text-zinc-300' : 'min-w-[180px]'
+                            className={`px-3 py-2.5 align-top text-fg dark:text-fg border-r border-line dark:border-line last:border-r-0 ${
+                              cIdx === 0 ? 'min-w-[110px] font-medium text-fg dark:text-fg' : 'min-w-[180px]'
                             }`}
                           >
                             {renderAuditedText(cleanCompoundHyphens(cell.text), cell.start, cell.end, `td-${rIdx}-${cIdx}`)}
@@ -666,7 +665,7 @@ function MarkdownRendererInner({
         const headingEnd = line.end;
         const secId = headingSlug(trimmed.slice(2), headingCounter++);
         result.push(
-          <h1 id={secId} key={`blk-${blockId++}`} className="scroll-mt-16 text-[19px] font-sans font-semibold text-slate-900 dark:text-zinc-100 tracking-[-0.02em] mt-6 mb-2.5 leading-snug">
+          <h1 id={secId} key={`blk-${blockId++}`} className="scroll-mt-16 text-[19px] font-sans font-semibold text-fg dark:text-fg tracking-[-0.02em] mt-6 mb-2.5 leading-snug">
             {renderAuditedText(trimmed.slice(2), headingStart, headingEnd, `h1-${blockId}`)}
           </h1>
         );
@@ -680,7 +679,7 @@ function MarkdownRendererInner({
         const headingEnd = line.end;
         const secId = headingSlug(trimmed.slice(3), headingCounter++);
         result.push(
-          <h2 id={secId} key={`blk-${blockId++}`} className="scroll-mt-16 text-[16px] font-sans font-semibold text-slate-900 dark:text-zinc-100 tracking-[-0.015em] mt-6 mb-2 pt-1 leading-snug">
+          <h2 id={secId} key={`blk-${blockId++}`} className="scroll-mt-16 text-[16px] font-sans font-semibold text-fg dark:text-fg tracking-[-0.015em] mt-6 mb-2 pt-1 leading-snug">
             {renderAuditedText(trimmed.slice(3), headingStart, headingEnd, `h2-${blockId}`)}
           </h2>
         );
@@ -694,7 +693,7 @@ function MarkdownRendererInner({
         const headingEnd = line.end;
         const secId = headingSlug(trimmed.slice(4), headingCounter++);
         result.push(
-          <h3 id={secId} key={`blk-${blockId++}`} className="scroll-mt-16 text-[14.5px] font-sans font-semibold text-slate-900 dark:text-zinc-200 tracking-[-0.01em] mt-4 mb-1.5 leading-snug">
+          <h3 id={secId} key={`blk-${blockId++}`} className="scroll-mt-16 text-[14.5px] font-sans font-semibold text-fg dark:text-fg tracking-[-0.01em] mt-4 mb-1.5 leading-snug">
             {renderAuditedText(trimmed.slice(4), headingStart, headingEnd, `h3-${blockId}`)}
           </h3>
         );
@@ -716,7 +715,7 @@ function MarkdownRendererInner({
         result.push(
           <blockquote
             key={`blk-${blockId++}`}
-            className="my-3.5 pl-3.5 pr-3 py-2.5 border-l-2 border-l-blue-500/70 dark:border-l-[var(--aria-accent)]/70 bg-slate-50/80 dark:bg-white/[0.025] rounded-r-[6px] text-[14.5px] text-slate-700 dark:text-zinc-300 leading-[1.7] italic"
+            className="my-3.5 pl-3.5 pr-3 py-2.5 border-l-2 border-l-blue-500/70 dark:border-l-[var(--aria-accent)]/70 bg-canvas/80 dark:bg-fg/[0.025] rounded-r-[6px] text-[14.5px] text-fg-secondary dark:text-fg leading-[1.7] italic"
           >
             {renderAuditedText(quoteLines.join(' '), qStart, qEnd, `bq-${blockId}`)}
           </blockquote>
@@ -727,7 +726,7 @@ function MarkdownRendererInner({
       // Horizontal Rules
       if (trimmed === '---' || trimmed === '***') {
         orderedSeq = 1;
-        result.push(<hr key={`blk-${blockId++}`} className="border-slate-200 dark:border-white/[0.07] my-5" />);
+        result.push(<hr key={`blk-${blockId++}`} className="border-line dark:border-line my-5" />);
         lIdx++;
         continue;
       }
@@ -742,7 +741,7 @@ function MarkdownRendererInner({
         result.push(
           <li
             key={`blk-${blockId++}`}
-            className={`text-[15px] text-slate-800 dark:text-zinc-200 list-disc my-1.5 leading-[1.7] ${leadWs >= 2 ? 'ml-9' : 'ml-5'}`}
+            className={`text-[15px] text-fg dark:text-fg list-disc my-1.5 leading-[1.7] ${leadWs >= 2 ? 'ml-9' : 'ml-5'}`}
             style={{ counterIncrement: 'none' }}
           >
             {renderAuditedText(bulletMatch[2], itemStart, itemEnd, `li-${blockId}`)}
@@ -768,7 +767,7 @@ function MarkdownRendererInner({
           <li
             key={`blk-${blockId++}`}
             value={itemNum}
-            className={`text-[15px] text-slate-800 dark:text-zinc-200 list-decimal my-1.5 leading-[1.7] ${leadWs >= 2 ? 'ml-9' : 'ml-5'}`}
+            className={`text-[15px] text-fg dark:text-fg list-decimal my-1.5 leading-[1.7] ${leadWs >= 2 ? 'ml-9' : 'ml-5'}`}
           >
             {renderAuditedText(numMatch[2], itemStart, itemEnd, `oli-${blockId}`)}
           </li>
@@ -804,7 +803,7 @@ function MarkdownRendererInner({
         const paraText = displayContent.slice(paraStart, paraEnd);
 
         result.push(
-          <p key={`blk-${blockId++}`} className="text-[15px] text-slate-800 dark:text-zinc-200 my-2.5 leading-[1.7]">
+          <p key={`blk-${blockId++}`} className="text-[15px] text-fg dark:text-fg my-2.5 leading-[1.7]">
             {renderAuditedText(paraText, paraStart, paraEnd, `p-${blockId}`)}
           </p>
         );
@@ -901,7 +900,7 @@ function InlineCitationPill({
           setShowPreview(false);
           if (onCitationClick) onCitationClick(cit, claim);
         }}
-        className={`inline-flex items-center gap-1 font-mono text-[10.5px] font-medium px-1.5 py-[1px] mx-0.5 rounded-[4px] border tabular-nums transition-colors transition-transform duration-150 select-none cursor-pointer align-baseline hover:brightness-110 active:scale-[0.95] ${colorClass}`}
+        className={`inline-flex items-center gap-1 font-mono text-[10.5px] font-medium px-1.5 py-[1px] mx-0.5 rounded-[4px] border tabular-nums transition-ui duration-150 select-none cursor-pointer align-baseline hover:brightness-110 active:scale-[0.95] ${colorClass}`}
         aria-label={`Citation [${citId + 1}]: ${cit.title || 'Source'}`}
         aria-expanded={showPreview}
       >
@@ -912,14 +911,14 @@ function InlineCitationPill({
       {/* Lightweight Desktop Hover Intent Preview Card (120ms delay, non-blocking) */}
       {showPreview && (
         <span
-          className="hidden sm:block animate-popover-reveal absolute bottom-full left-1/2 mb-2 w-72 max-w-[82vw] p-3 bg-white dark:bg-[#111115] border border-slate-200 dark:border-white/[0.14] shadow-2xl z-50 rounded-[8px] pointer-events-auto text-left"
+          className="hidden sm:block animate-popover-reveal absolute bottom-full left-1/2 mb-2 w-72 max-w-[82vw] p-3 bg-surface dark:bg-surface border border-line dark:border-line-strong shadow-2xl z-50 rounded-[8px] pointer-events-auto text-left"
           style={{ filter: 'drop-shadow(0 12px 28px rgba(0,0,0,0.32))' }}
           onClick={(e) => e.stopPropagation()}
         >
-          <span className="flex items-center justify-between gap-2 text-[10px] font-mono mb-1.5 text-slate-500 dark:text-[#8B8B8E]">
+          <span className="flex items-center justify-between gap-2 text-[10px] font-mono mb-1.5 text-fg-muted dark:text-fg-secondary">
             <span className="inline-flex items-center gap-1.5 truncate">
               {statusDotColor && <span className={`w-1.5 h-1.5 rounded-full ${statusDotColor} shrink-0`} />}
-              <span className="font-semibold text-slate-800 dark:text-[#EDEDED]">[{citId + 1}]</span>
+              <span className="font-semibold text-fg dark:text-fg">[{citId + 1}]</span>
               <span>{[cit.year, cit.venue].filter(Boolean).join(' · ') || cit.tier || 'LIVE'}</span>
             </span>
 
@@ -945,18 +944,18 @@ function InlineCitationPill({
             )}
           </span>
 
-          <span className="block font-sans font-semibold text-[12px] text-slate-900 dark:text-[#EDEDED] leading-snug line-clamp-2 mb-1.5">
+          <span className="block font-sans font-semibold text-[12px] text-fg dark:text-fg leading-snug line-clamp-2 mb-1.5">
             {cit.title || cit.path || 'Academic Citation'}
           </span>
 
           {supportingQuote && (
-            <span className="block text-[10.5px] font-sans text-slate-600 dark:text-zinc-300 leading-snug line-clamp-1 pl-2 border-l-2 border-l-[var(--aria-accent)] mb-1.5">
+            <span className="block text-[10.5px] font-sans text-fg-secondary dark:text-fg leading-snug line-clamp-1 pl-2 border-l-2 border-l-[var(--aria-accent)] mb-1.5">
               &ldquo;{supportingQuote}&rdquo;
             </span>
           )}
 
-          <span className="flex items-center justify-between pt-1 border-t border-slate-200/70 dark:border-white/[0.06] text-[9.5px] font-mono">
-            <span className="text-[var(--aria-accent)] inline-flex items-center gap-1">
+          <span className="flex items-center justify-between pt-1 border-t border-line/70 dark:border-line text-[9.5px] font-mono">
+            <span className="text-accent inline-flex items-center gap-1">
               <BookOpen size={9} />
               <span>Click to verify proof</span>
             </span>
@@ -965,7 +964,7 @@ function InlineCitationPill({
                 href={targetUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-slate-500 hover:text-[var(--aria-accent)] inline-flex items-center gap-0.5"
+                className="text-fg-muted hover:text-accent inline-flex items-center gap-0.5"
               >
                 <ExternalLink size={9} />
               </a>

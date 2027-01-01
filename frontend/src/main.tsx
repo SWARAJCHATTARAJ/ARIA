@@ -2,6 +2,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import ErrorBoundary from './components/ui/ErrorBoundary';
+import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/source-serif-4';
+import '@fontsource-variable/jetbrains-mono';
 import './styles/index.css';
 import 'katex/dist/katex.min.css';
 import { registerSW } from 'virtual:pwa-register';
@@ -30,13 +33,12 @@ if (!isNativePlatform && typeof window !== 'undefined' && 'serviceWorker' in nav
   }).catch(() => {});
 }
 
-// Initialize motion scale for slow motion captures (?slow=1 sets --motion-scale: 5)
+// Slow-motion captures (?slow=1). Otherwise leave --motion-scale to the stylesheet so
+// prefers-reduced-motion can set it to 0 (an inline value would override the media query).
 if (typeof window !== 'undefined') {
-  const searchParams = new URLSearchParams(window.location.search);
-  if (searchParams.get('slow') === '1' || searchParams.get('slow') === 'true') {
+  const slow = new URLSearchParams(window.location.search).get('slow');
+  if (slow === '1' || slow === 'true') {
     document.documentElement.style.setProperty('--motion-scale', '5');
-  } else {
-    document.documentElement.style.setProperty('--motion-scale', '1');
   }
 }
 
