@@ -227,29 +227,21 @@ ARIA ships to three targets. A frontend-only change (UI, themes, research librar
 <details>
 <summary><b>Update the backend on the Azure VM</b></summary>
 
+The VM runs a git clone at `~/aria` in the admin user's home directory; the `aria-backend` systemd service runs `~/aria/backend/venv/bin/uvicorn` from `~/aria/backend`.
+
 ```bash
 ssh <admin-user>@<vm-public-ip>
 
-# Get the latest code as the service user
-# a) If /opt/aria is a git clone:
-sudo -u aria git -C /opt/aria pull origin main
-# b) If the code was copied in (see infra/setup_vm.sh), upload it from your machine instead:
-#    scp -r backend infra <admin-user>@<vm-public-ip>:/tmp/aria-update
-#    sudo rsync -a --exclude .env /tmp/aria-update/backend/ /opt/aria/backend/ && sudo chown -R aria:aria /opt/aria
-
-# Only if backend/requirements.txt changed
-sudo -u aria /opt/aria/venv/bin/pip install -r /opt/aria/backend/requirements.txt
-
-# Restart and check the services
+cd ~/aria
+git pull origin main
+backend/venv/bin/pip install -r backend/requirements.txt   # no-op when nothing changed
 sudo systemctl restart aria-backend
-sudo systemctl status aria-backend --no-pager
-curl -fsS http://127.0.0.1:8000/health
-
-# Only if infra/Caddyfile changed
-sudo cp /opt/aria/infra/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+sleep 5 && curl -fsS http://127.0.0.1:8000/health && echo " backend OK"
 ```
 
-Logs: `sudo journalctl -u aria-backend -f`. First-time provisioning is in `infra/setup_vm.sh`, with unit files in `infra/`.
+No SSH client? Use **Azure portal → VM → Operations → Run command → RunShellScript** and run the same commands (prefix `cd /home/<admin-user>/aria`).
+
+Logs: `sudo journalctl -u aria-backend -f`. Reference unit files and a provisioning script are in `infra/`.
 
 </details>
 
